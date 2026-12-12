@@ -158,7 +158,7 @@ fl2_parse :: proc(dec: []u8, l: ^Fl2_List) -> string {
 		size, csize, at := int(fl2_le32(body, ct + c * 12)), int(fl2_le32(body, ct + c * 12 + 4)), cd + int(fl2_le32(body, ct + c * 12 + 8))
 		if at + csize > d || size > 1 << 24 {return "a damaged file list (a chunk)"}
 		buf: [dynamic]u8
-		if deflate.inflate_zlib_from_bytes(&buf, body[at:][:csize], size) != nil || len(buf) != size {return "a damaged file list (a chunk does not decompress)"}
+		if deflate.decompress_zlib_from_bytes(&buf, body[at:][:csize], size) != nil || len(buf) != size {return "a damaged file list (a chunk does not decompress)"}
 		l.chunks[c] = buf[:]
 	}
 	for &e in l.entries {

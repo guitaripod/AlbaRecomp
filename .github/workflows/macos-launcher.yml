@@ -16,7 +16,7 @@ on:
 permissions:
   contents: write
 env:
-  ODIN_COMMIT: e28f5d1ff420ce2cfd7f1f5a9a91f8b37956445e # (the Odin the other launchers are built with)
+  ODIN_COMMIT: 709b1cf510c95f4890976aae2f57e06e2efde230 # (the Odin the other launchers are built with)
   MOLTENVK_VERSION: v1.4.2
   # (1.4.1 and later need macOS 12: 1.4.0, the last for 10.15 on Intel and 11 on Apple silicon, goes in beside it as
   # Frameworks/legacy/ -- release.sh MOLTENVK_LEGACY, used before macOS 12: mac_moltenvk_darwin.odin)

@@ -238,8 +238,8 @@ kz_apply :: proc(path: string, text: string, d: []u8, log: ^strings.Builder) -> 
 		old := kz_show(&w, rec, name, f)
 		v: u32
 		if name[0] == 's' || f.kind == 2 {
-			s, _, sok := strconv.unquote_string(val, context.temp_allocator)
-			if !sok {fmt.sbprintf(log, "Kaizo: %s line %d: %s takes a quoted string\n", path, ln + 1, name); return false}
+			s, _, uerr := strconv.unquote_string(val, context.temp_allocator)
+			if uerr != nil {fmt.sbprintf(log, "Kaizo: %s line %d: %s takes a quoted string\n", path, ln + 1, name); return false}
 			sv, found := kz_str_value(&w, name, s)
 			if !found {fmt.sbprintf(log, "Kaizo: %s line %d: %q is not one of %s's strings (new strings: not yet)\n", path, ln + 1, s, name); return false}
 			v = sv

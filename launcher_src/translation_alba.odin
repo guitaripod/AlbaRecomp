@@ -38,7 +38,7 @@ tl_entry :: proc(f: ^os.File, e: Fl2_Entry) -> (data: []u8, ok: bool) {
 	if err != nil || n != len(buf) {return}
 	if e.size == e.csize {return buf, true}
 	out := make([dynamic]u8, context.temp_allocator)
-	if deflate.inflate_zlib_from_bytes(&out, buf, int(e.size)) != nil || len(out) != int(e.size) {return}
+	if deflate.decompress_zlib_from_bytes(&out, buf, int(e.size)) != nil || len(out) != int(e.size) {return}
 	return out[:], true
 }
 

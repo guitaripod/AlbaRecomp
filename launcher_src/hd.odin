@@ -309,7 +309,7 @@ zip_extract :: proc(f: ^os.File, e: Zip_Entry, dest: string, prog: ^Zip_Progress
 		if !read_full_at(f, data, start) {return false}
 		out := make([dynamic]u8)
 		defer delete(out)
-		if deflate.inflate_raw_from_bytes(&out, data, int(e.usize)) != nil || u64(len(out)) != e.usize {return zip_fail("it cannot be decompressed: the ZIP is damaged -- download it again")}
+		if deflate.decompress_raw_from_bytes(&out, data, int(e.usize)) != nil || u64(len(out)) != e.usize {return zip_fail("it cannot be decompressed: the ZIP is damaged -- download it again")}
 		return write_checked(dest, out[:], e.crc, true)
 	}
 	if e.csize != e.usize {return zip_fail("the ZIP's sizes for it do not agree: the ZIP is damaged -- download it again")}
