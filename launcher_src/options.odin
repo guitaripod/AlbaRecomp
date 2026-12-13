@@ -145,6 +145,11 @@ link_option_flags :: proc(spec: Build_Spec = {}) -> []string {
 		if lto_on(spec) {append(&f, lto_flag(spec), fmt.tprintf("-O%d", clamp(build_settings(spec).opt_level, 0, 3)))}
 		return f[:]
 	}
+	if spec.cross != nil && spec.cross.windows { 	// (LLVM-MinGW's Clang: its own lld, in PE mode)
+		append(&f, "-fuse-ld=lld", "-Wl,-S")
+		if lto_on(spec) {append(&f, lto_flag(spec), fmt.tprintf("-O%d", clamp(build_settings(spec).opt_level, 0, 3)))}
+		return f[:]
+	}
 	if spec.cross != nil { 	// (always LLVM's linker: it links ELF on any computer)
 		append(&f, "-no-pie", "-fuse-ld=lld", fmt.tprintf("--ld-path=%s", spec.lld), "-Wl,-S")
 		if lto_on(spec) {append(&f, lto_flag(spec), fmt.tprintf("-O%d", clamp(build_settings(spec).opt_level, 0, 3)))}
@@ -219,7 +224,8 @@ runtime_option_flags :: proc(spec: Build_Spec = {}) -> []string {
 	append(&f, "-DXRC_FRAME_LIMIT=60")
 	// (an Android build never has the Debug & Profile Tools: no tracing, profiling or test hooks on a phone, whatever
 	// this computer's own build has)
-	if !settings.tools || (spec.cross != nil && (spec.cross.android || spec.cross.ios)) {append(&f, "-DXRC_NO_TOOLS")}
+	if !settings.tools || (spec.cross != nil && (spec.cross.android || spec.cross.ios || spec.cross.windows)) {append(&f, "-DXRC_NO_TOOLS")}
+	if spec.cross != nil && spec.cross.windows {append(&f, "-DXRC_NO_MOVIES")} // (Windows on ARM: no FFmpeg -- the game's Bink2 movies, translated: XRC_MOVIES=bink in its .cfg)
 	if spec.cross != nil && spec.cross.ios {append(&f, "-DXRC_IOS", "-DXRC_NO_MOVIES")} // (src/runtime/xrc_ios.c; movies: the game's Bink2, translated)
 	if settings.experimental {append(&f, "-DXRC_EXPERIMENTAL")}
 	return f[:]

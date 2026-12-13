@@ -139,7 +139,8 @@ ios_write_output :: proc(t: ^Task, x: ^Cross_Target, dir, exe: string) -> bool {
 	fmt.sbprintf(&r, "   Cutscenes: the game's own movie files are played (Bink2): keep them whole (no Discard Movies).\n\n")
 	fmt.sbprintf(&r, "Controls: the touch controls (LB LT / RB RT at the top corners, the A B X Y diamond at the bottom right, the sticks\n")
 	fmt.sbprintf(&r, "wherever a thumb lands on the left / right half); a game controller (Xbox, PlayStation, MFi) hides them. The options\n")
-	fmt.sbprintf(&r, "menu: the button between \"1\" and \"0\" at the top, or LB + RB together (on a controller too).\n")
+	// (Input Map > Options Menu: XRC_MENU_COMBO -- inputmap.odin; LB + RB is held a moment, and only on a controller)
+	fmt.sbprintf(&r, "menu: the button between \"1\" and \"0\" at the top, or %s.\n", settings.menu_combo == 1 ? "LB + RB held a moment on a controller" : "Select + Start together (on a controller too)")
 	fmt.sbprintf(&r, "Saves, %s.log (all the game prints) and %s.cfg (its options): in the app's folder too.\n", GAME_NAME, GAME_NAME)
 	return os.write_entire_file(pjoin({dir, "README.txt"}, context.temp_allocator), r.buf[:]) == nil
 }

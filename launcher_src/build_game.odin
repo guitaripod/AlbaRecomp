@@ -37,9 +37,9 @@ Build_Spec :: struct {
 // the target's flags before every other: its architecture (and, cross, the target and its system files)
 spec_arch_flags :: proc(spec: Build_Spec) -> []string {
 	if spec.cross == nil {return arch_flags()}
-	f := make([]string, 2, context.temp_allocator)
+	f := make([]string, spec.sysroot != "" ? 2 : 1, context.temp_allocator)
 	f[0] = fmt.tprintf("--target=%s", spec.cross.triple)
-	f[1] = fmt.tprintf("--sysroot=%s", spec.sysroot)
+	if spec.sysroot != "" {f[1] = fmt.tprintf("--sysroot=%s", spec.sysroot)} // (none: Windows on ARM -- LLVM-MinGW's own)
 	return f
 }
 
@@ -96,7 +96,7 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	if x != nil { 	// (the target's system files and FFmpeg)
 		xn := bundle_extract(t, data_dir, {fmt.tprintf("cross/%s/", x.key)})
 		if xn < 0 {t.failed = true; return}
-		have := x.ios ? file_exists(data_path("cross", x.key, "MoltenVK.framework", "MoltenVK")) : x.android ? file_exists(pjoin({spec.sysroot, "glue", "android_native_app_glue.c"}, context.temp_allocator)) : file_exists(pjoin({spec.ffdir, "lib", "libavcodec.a"}, context.temp_allocator))
+		have := x.windows ? file_exists(data_path("cross", x.key, "sdl2", "libSDL2.a")) : x.ios ? file_exists(data_path("cross", x.key, "MoltenVK.framework", "MoltenVK")) : x.android ? file_exists(pjoin({spec.sysroot, "glue", "android_native_app_glue.c"}, context.temp_allocator)) : file_exists(pjoin({spec.ffdir, "lib", "libavcodec.a"}, context.temp_allocator))
 		if !have {
 			logf(t, "This launcher carries no files for %s.", x.name)
 			t.failed = true
@@ -330,7 +330,7 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	set_status(t, 0.92, "Linking")
 	gdir := x != nil ? spec.out_dir : game_out_dir()
 	_ = os.make_directory_all(gdir)
-	out_exe := pjoin({gdir, strings.concatenate({GAME_NAME, x != nil ? "" : EXE_SUFFIX}, context.temp_allocator)}, context.temp_allocator)
+	out_exe := pjoin({gdir, strings.concatenate({GAME_NAME, x != nil ? (x.windows ? ".exe" : "") : EXE_SUFFIX}, context.temp_allocator)}, context.temp_allocator)
 	if x != nil && x.android {out_exe = pjoin({obj, "libmain.so"}, context.temp_allocator)} // (packed into the APK after)
 	if x != nil && x.ios {out_exe = pjoin({obj, GAME_NAME}, context.temp_allocator)} // (packed into the .ipa after: ios_build.odin)
 	appimage := appimage_on(spec)
@@ -356,7 +356,7 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 		stale_known = -1
 	}
 	// FFmpeg (static, in dependency order), then what it needs of the system
-	if x == nil || (!x.android && !x.ios) {
+	if x == nil || (!x.android && !x.ios && !x.windows) {
 		for l in ([]string{"libavformat.a", "libavcodec.a", "libswresample.a", "libavutil.a"}) {
 			append(&args, pjoin({ffdir, fflib, l}, context.temp_allocator))
 		}
@@ -365,7 +365,10 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	when ODIN_OS == .Windows {if x == nil {append(&args, pjoin({src, "sdl2", "libSDL2.a"}, context.temp_allocator))}}
 	// the exe's icon (a resource object: tools/icon_gen.sh)
 	when ODIN_OS == .Windows {if x == nil {append(&args, pjoin({rt, "res", "albarecomp_icon_x64.o"}, context.temp_allocator))}}
-	if x != nil && x.android { 	// (Android: Clang's runtime from the bundle, then the system's libraries)
+	if x != nil && x.windows { 	// (Windows on ARM: the bundle's SDL2 for it, the exe's icon, the system's libraries -- as x64 Windows', no FFmpeg)
+		append(&args, data_path("cross", x.key, "sdl2", "libSDL2.a"), pjoin({rt, "res", "albarecomp_icon_arm64.o"}, context.temp_allocator))
+		append(&args, ..CROSS_WINDOWS_SYS_LIBS)
+	} else if x != nil && x.android { 	// (Android: Clang's runtime from the bundle, then the system's libraries)
 		append(&args, pjoin({spec.sysroot, "builtins", "libclang_rt.builtins-aarch64-android.a"}, context.temp_allocator))
 		append(&args, ..CROSS_ANDROID_SYS_LIBS)
 	} else if x != nil && x.ios {
@@ -380,7 +383,9 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	// Debug & Profile Tools OFF: nothing is printed (xrc_quiet.h), so no console window either (a GUI program; its
 	// entry point stays main)
 	when ODIN_OS == .Windows {if !settings.tools && x == nil {append(&args, "-Wl,--subsystem,windows")}}
-	if code, started := run(t, args[:]); !started || code != 0 {
+	link_out := strings.builder_make(context.temp_allocator)
+	if code, started := run(t, args[:], capture = &link_out); !started || code != 0 {
+		link_hint(t, strings.to_string(link_out), code, started, cc)
 		log_line(t, "Linking failed.")
 		when ODIN_OS == .Windows {if x == nil {logf(t, "(If AlbaRecomp is running, close it and Build again: Windows cannot replace a running program.)")}}
 		t.failed = true
@@ -481,7 +486,7 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if spec.cross == nil {hd_cfg_line(b)} // (Features & Mods > HD Textures: this computer's folder)
 	if spec.cross == nil {bb_cfg_line(b)} // (Features & Mods > Better Button Icons)
 	force_buttons_cfg_line(b) // (Features & Mods > Force Console Buttons: every build's, cross-compiled too)
-	if movie_files() == .Bink {fmt.sbprintf(b, "XRC_MOVIES=bink\n")} // (Cutscene Files: Bink2 -- the game's .wmp files through its translated bink2w32.dll)
+	if movie_files() == .Bink || (spec.cross != nil && spec.cross.windows) {fmt.sbprintf(b, "XRC_MOVIES=bink\n")} // (Cutscene Files: Bink2 -- the game's .wmp files through its translated bink2w32.dll)
 	if s.movie_colors_orig {fmt.sbprintf(b, "XRC_MOVIE_COLORS=original\n")} // (Features & Mods > Cutscene Colors: Original -- the retail limited-range look)
 	if s.vol_music != 100 {fmt.sbprintf(b, "XRC_VOL_MUSIC=%d\n", s.vol_music)} // (Options > Audio & Controls: the volumes, percent; hle_xaudio2.c)
 	if s.vol_sfx != 100 {fmt.sbprintf(b, "XRC_VOL_SFX=%d\n", s.vol_sfx)}
@@ -683,4 +688,30 @@ exit_code_hint :: proc(code: int) -> string {
 		return tr("It was stopped (or could not be waited for). A security program may have stopped it: allow the launcher's folder, then Build again.")
 	}
 	return tr("Most likely the computer ran out of memory, or a security program stopped it: close other programs and Build again.")
+}
+
+// a failed link's likely cause, from what the linker printed (out) -- the tool's own lines are in the log above
+// (and in the whole log the task saves: task_save_log); nothing printed: what its exit code says
+link_hint :: proc(t: ^Task, out: string, code: int, started: bool, cc: string) {
+	if !started {
+		logf(t, "The linker (%s, run through Clang) could not be started%s. Is it still there, or did a security program block or remove it? Check again (Home) re-checks it.", cc, child_start_err != "" ? fmt.tprintf(" (%s)", child_start_err) : "")
+		return
+	}
+	lo := strings.to_lower(out, context.temp_allocator)
+	switch {
+	case strings.trim_space(out) == "":
+		logf(t, "The linker stopped without a message (exit code %s). %s", exit_code_text(code), exit_code_hint(code))
+	case strings.contains(lo, "no space left") || strings.contains(lo, "not enough space") || strings.contains(lo, "disk full"):
+		log_line(t, "The disk is full: free some space on the drive of the data folder and of the output folder, then Build again.")
+	case strings.contains(lo, "permission denied") || strings.contains(lo, "access is denied") || strings.contains(lo, "being used by another process"):
+		log_line(t, "A file could not be written (in use, or blocked by a security program): close the game if it runs, allow the launcher's folders in the antivirus, then Build again.")
+	case strings.contains(lo, "unable to find library") || strings.contains(lo, "cannot open") || strings.contains(lo, "no such file") || strings.contains(lo, "could not open"):
+		log_line(t, "A file the link needs is missing (a security program may have removed it, or an earlier build was stopped half-way): Clear Cache, then Build again.")
+	case strings.contains(lo, "undefined symbol") || strings.contains(lo, "undefined reference"):
+		log_line(t, "Some functions were not found: the compiled files are from another launcher version or compiler, or are damaged. Clear Cache, then Build again; if it stays, send the whole log (Copy Log) with a bug report.")
+	case strings.contains(lo, "unknown argument") || strings.contains(lo, "unknown option") || strings.contains(lo, "unsupported option"):
+		logf(t, "The compiler (%s) is too old or not the one the launcher expects: Check again on the Home tab offers to install a newer one (LLVM-MinGW), or pick another with Choose clang.", cc)
+	case strings.contains(lo, "out of memory") || strings.contains(lo, "bad_alloc") || strings.contains(lo, "not enough memory"):
+		log_line(t, "The linker ran out of memory: close other programs, then Build again.")
+	}
 }

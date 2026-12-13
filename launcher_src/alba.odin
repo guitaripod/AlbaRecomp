@@ -46,7 +46,7 @@ alba_cfg_lines :: proc(b: ^strings.Builder, s: Settings, spec: Build_Spec) {
 	// its MP4 still plays from Bink2: hle_bink.c)
 	switch movie_files() {
 	case .Bink: fmt.sbprintf(b, "XRC_MOVIES=bink\n")
-	case .MP4: fmt.sbprintf(b, "XRC_MOVIES=mp4\n")
+	case .MP4: fmt.sbprintf(b, spec.cross != nil && spec.cross.windows ? "XRC_MOVIES=bink\n" : "XRC_MOVIES=mp4\n") // (Windows on ARM: no MP4 player -- cross.odin)
 	case .None:
 	}
 	// Features & Mods > Cutscenes: Cutscene Colors (Original: the retail limited-range look) and the picture, percent

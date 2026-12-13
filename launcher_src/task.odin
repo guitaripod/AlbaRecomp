@@ -4,6 +4,7 @@
 package launcher
 
 import "core:fmt"
+import "core:os"
 import "core:strings"
 import "core:sync"
 import "core:thread"
@@ -25,6 +26,7 @@ Task :: struct {
 	th:        ^thread.Thread,
 	work:      proc(t: ^Task),
 	user:      rawptr,
+	log_file:  string, // a failed task's whole log, written (task_save_log): "" none
 }
 
 task: Task // the one task (the window shows it)
@@ -79,6 +81,8 @@ task_start :: proc(name: string, work: proc(t: ^Task), user: rawptr = nil) -> bo
 	t.name = strings.clone(name) // (its own copy: a caller may pass a name made for one frame)
 	t.cancel = false
 	t.failed = false
+	delete(t.log_file)
+	t.log_file = ""
 	t.work = work
 	t.user = user
 	sync.mutex_unlock(&t.mutex)
@@ -89,7 +93,7 @@ task_start :: proc(name: string, work: proc(t: ^Task), user: rawptr = nil) -> bo
 		if cancelled(t) {
 			log_line(t, "Cancelled.")
 			t.failed = true
-		}
+		} else if t.failed {task_save_log(t)}
 		sync.atomic_store(&t.running, false)
 		wake_window() // (the window redraws when the task ends)
 	})
@@ -202,7 +206,7 @@ run :: proc(
 		p := child_poll(r, 200)
 		if p == 0 { // (nothing to read: has the program ended? has it run too long?)
 			if !exited {
-				if ec, done := child_exited(c); done {exited = true; code = ec; ended = time.tick_now()}
+				if ec, done := child_exited(c); done {task_remove_child(t, c); exited = true; code = ec; ended = time.tick_now()}
 			}
 			if exited && time.tick_since(ended) > RUN_DRAIN {break} // (something it left running holds the pipe)
 			if !exited {
@@ -232,6 +236,7 @@ run :: proc(
 				}
 				if killed && time.tick_since(killed_at) > KILL_GRACE { 	// (it will not die: not waited for any longer)
 					logf(t, "%s could not be stopped (it may run as administrator): the launcher no longer waits for it.", run_name(cmd))
+					task_remove_child(t, c) // (out of Cancel's list before its handle is closed: never a recycled one killed)
 					child_close(c, r)
 					return -1, true
 				}
@@ -257,7 +262,7 @@ run :: proc(
 	// (its output has ended but it may still run -- one that closes its output and goes on: waited for as above, with
 	// Cancel, the timeout and KILL_GRACE, not blindly)
 	for !exited {
-		if ec, done := child_exited(c); done {exited = true; code = ec; break}
+		if ec, done := child_exited(c); done {task_remove_child(t, c); exited = true; code = ec; break}
 		if !killed && (cancelled(t) || (timeout > 0 && time.tick_since(start) > timeout)) {
 			if !cancelled(t) {
 				logf(t, "%s did not finish in time: stopped.", run_name(cmd))
@@ -283,4 +288,47 @@ run_name :: proc(cmd: []string) -> string {
 		if strings.has_suffix(strings.to_lower(a, context.temp_allocator), ".exe") {return base(a)}
 	}
 	return len(cmd) > 0 ? base(cmd[0]) : "?"
+}
+
+// A failed task's log, written whole to the data folder (the window shows only its last lines, and the Cross-Compile
+// tab little of those: Copy Log / Open Log beside the task's title -- draw_task). Its path is the log's last line.
+TASK_LOG_NAME :: "last_failed_task.log"
+task_save_log :: proc(t: ^Task) {
+	b := strings.builder_make(context.temp_allocator)
+	sync.mutex_lock(&t.mutex)
+	fmt.sbprintf(&b, "%s -- %s\n\n", launcher_title(GAME_NAME), t.name)
+	for l in t.log {strings.write_string(&b, l); strings.write_byte(&b, '\n')}
+	sync.mutex_unlock(&t.mutex)
+	p := data_path(TASK_LOG_NAME)
+	if os.write_entire_file(p, b.buf[:]) != nil {return}
+	sync.mutex_lock(&t.mutex)
+	delete(t.log_file)
+	t.log_file = strings.clone(p)
+	sync.mutex_unlock(&t.mutex)
+	logf(t, "The whole log: %s", p)
+}
+
+// what went wrong, from a failed task's log (the mutex held): its last lines that say so (a compiler's or linker's
+// "error:", "undefined symbol", a "... failed." line), oldest first -- else its last lines
+task_error_lines :: proc(t: ^Task, n: int) -> []string {
+	// (the launcher's own closing lines -- "The whole log: <path>", "Cancelled." -- are logged translated: told apart by
+	// the log's path and the translated text, not an English prefix)
+	is_tail :: proc(t: ^Task, l: string) -> bool {
+		return (t.log_file != "" && strings.contains(l, t.log_file)) || l == "Cancelled." || l == tr("Cancelled.")
+	}
+	out := make([dynamic]string, context.temp_allocator)
+	WORDS :: []string{"error", "undefined", "cannot", "can't", "could not", "not found", "failed", "does not", "no such", "unable", "denied"}
+	for i := len(t.log) - 1; i >= 0 && len(out) < n; i -= 1 {
+		l := strings.trim_space(t.log[i])
+		if l == "" || is_tail(t, l) {continue}
+		lo := strings.to_lower(l, context.temp_allocator)
+		for w in WORDS {if strings.contains(lo, w) {append(&out, l); break}}
+	}
+	if len(out) == 0 {
+		for i := len(t.log) - 1; i >= 0 && len(out) < n; i -= 1 {
+			if l := strings.trim_space(t.log[i]); l != "" && !is_tail(t, l) {append(&out, l)}
+		}
+	}
+	for i in 0 ..< len(out) / 2 {out[i], out[len(out) - 1 - i] = out[len(out) - 1 - i], out[i]}
+	return out[:]
 }

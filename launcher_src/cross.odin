@@ -23,6 +23,7 @@ import "core:os"
 import "core:path/filepath"
 import "core:strings"
 import "core:sync"
+import "shared:iv_system/platform"
 import "shared:iv_system/ren"
 import ui "shared:iv_ui"
 
@@ -39,6 +40,7 @@ Cross_Target :: struct {
 	note:    string, // (the tab's line about it)
 	android: bool,
 	ios:     bool, // (ios_build.odin: an .ipa)
+	windows: bool, // (Windows on ARM: a PE exe, linked with LLVM-MinGW's ARM64 files -- cross_toolchain)
 }
 
 cross_targets := []Cross_Target {
@@ -79,12 +81,26 @@ cross_targets := []Cross_Target {
 		note = "iPhone / iPad, iOS 15 or newer: an .ipa to sideload (AltStore, SideStore); needs Apple's iPhoneOS SDK",
 		ios = true,
 	},
+	{ 	// (2026-12-13: Snapdragon PCs -- the same runtime as x64 Windows, SDL2 linked in (the bundle's
+		// cross/windows_arm64/sdl2/libSDL2.a), movies through the game's translated Bink2 (no FFmpeg), no DLSS / FSR DLLs)
+		key = "windows_arm64",
+		name = "Windows ARM64",
+		triple = "aarch64-w64-mingw32",
+		cpus = {
+			{"generic", "Any ARM64 CPU (Default)"},
+			{"cortex-x1", "Snapdragon 8cx Gen 3 (Surface Pro 9 5G and alike)"},
+			{"oryon-1", "Snapdragon X Elite / Plus (Copilot+ PCs)"},
+		},
+		note = "Windows 11 on ARM with Vulkan drivers (Snapdragon PCs): a folder with the game's exe",
+		windows = true,
+	},
 }
 
 // what a target's Build makes in its folder: the program, or Android's APK
 cross_out_file :: proc(x: ^Cross_Target) -> string {
 	if x.android {return GAME_NAME + ".apk"}
 	if x.ios {return GAME_NAME + ".ipa"}
+	if x.windows {return GAME_NAME + ".exe"}
 	return appimage_on({cross = x}) ? appimage_file(appimage_arch({cross = x})) : GAME_NAME
 }
 
@@ -107,6 +123,7 @@ cross_out_dir :: proc(x: ^Cross_Target) -> string {
 // The cross toolchain: a Clang (the chosen compiler if it is one, else any found) and LLVM's linker (beside it, else
 // in PATH, as ld.lld or a versioned ld.lld-N). why: what is missing ("" when both are there).
 cross_toolchain :: proc() -> (cc, lld, why: string) {
+	if cross_target().windows {return cross_toolchain_mingw()}
 	for c in compilers_get() {if c.clang && c.path == settings.compiler {cc = c.path}}
 	if cc == "" {for c in compilers_get() {if c.clang {cc = c.path; break}}}
 	if cc == "" {
@@ -128,9 +145,41 @@ cross_toolchain :: proc() -> (cc, lld, why: string) {
 	return
 }
 
+// Windows on ARM's: a Clang with MinGW's ARM64 files beside it (LLVM-MinGW: <root>/aarch64-w64-mingw32/lib) -- the
+// chosen compiler, the launcher's own LLVM-MinGW, any other found, or aarch64-w64-mingw32-clang in PATH; and LLVM's
+// linker beside it. On Windows with none, cc and why are both "": the Build installs LLVM-MinGW first (cross_build_task)
+mingw_arm64_ok :: proc(cc: string) -> bool {
+	if cc == "" {return false}
+	root := filepath.dir(filepath.dir(cc))
+	return os.is_dir(pjoin({root, "aarch64-w64-mingw32", "lib"}, context.temp_allocator))
+}
+cross_toolchain_mingw :: proc() -> (cc, lld, why: string) {
+	if mingw_arm64_ok(settings.compiler) {cc = settings.compiler}
+	when ODIN_OS == .Windows {if cc == "" {if l := llvm_mingw_clang(); mingw_arm64_ok(l) {cc = l}}}
+	if cc == "" {for c in compilers_get() {if c.clang && mingw_arm64_ok(c.path) {cc = c.path; break}}}
+	if cc == "" {cc = find_program("aarch64-w64-mingw32-clang")}
+	if cc == "" {
+		when ODIN_OS == .Windows {return "", "", ""}
+		return "", "", "Needs LLVM-MinGW (github.com/mstorsjo/llvm-mingw, the release for this computer): put its bin folder in PATH, then Check again on the Home tab."
+	}
+	lld = lld_beside(cc)
+	if lld == "" {why = "Needs LLVM's linker (ld.lld) beside LLVM-MinGW's Clang: is that LLVM-MinGW whole?"}
+	return
+}
+
 cross_build_task :: proc(t: ^Task) {
 	x := cross_target()
 	cc, lld, why := cross_toolchain()
+	when ODIN_OS == .Windows {
+		if x.windows && cc == "" && why == "" { 	// (no Clang with Windows on ARM's files: the launcher's LLVM-MinGW, installed now -- the Home tab's compiler kept)
+			log_line(t, "Windows ARM64 needs LLVM-MinGW (its Clang has Windows on ARM's files): installing it")
+			keep := strings.clone(settings.compiler, context.temp_allocator)
+			if w := llvm_mingw_install(t); w != "" {log_line(t, w); t.failed = true; return}
+			if keep != "" {select_compiler(keep)}
+			cc, lld, why = cross_toolchain()
+			if cc == "" && why == "" {why = "LLVM-MinGW was installed, but its Clang has no Windows on ARM files."}
+		}
+	}
 	if why != "" {log_line(t, why); t.failed = true; return}
 	src := data_path("cross", x.key)
 	spec := Build_Spec {
@@ -143,7 +192,8 @@ cross_build_task :: proc(t: ^Task) {
 		obj       = data_path(fmt.tprintf("obj-%s", x.key)),
 		out_dir   = cross_out_dir(x),
 	}
-	if x.android {spec.ffdir = ""}
+	if x.android || x.windows {spec.ffdir = ""}
+	if x.windows {spec.sysroot = ""} // (LLVM-MinGW's Clang finds its own: <root>/aarch64-w64-mingw32)
 	if x.ios { 	// (Apple's SDK, the player's own -- ios_build.odin; Mach-O linked by ld64.lld)
 		spec.ffdir = ""
 		sdk := ios_sdk_path()
@@ -154,7 +204,7 @@ cross_build_task :: proc(t: ^Task) {
 		logf(t, "iOS SDK: %s", sdk)
 	}
 	logf(t, "Target: %s, CPU %s", x.name, spec.cpu)
-	if b := filepath.base(lld); !x.ios && (b == "lld" || b == "lld.exe") {if spec.lld = lld_flavor(t, lld, "ld.lld"); spec.lld == "" {t.failed = true; return}} // (the generic driver links nothing by itself)
+	if b := filepath.base(lld); !x.ios && !x.windows && (b == "lld" || b == "lld.exe") {if spec.lld = lld_flavor(t, lld, "ld.lld"); spec.lld == "" {t.failed = true; return}} // (the generic driver links nothing by itself)
 	logf(t, "Linker: %s", spec.lld)
 	build_task(t, spec)
 }
@@ -164,6 +214,7 @@ cross_build_task :: proc(t: ^Task) {
 cross_write_extras :: proc(t: ^Task, x: ^Cross_Target, dir, lib: string, appimage := false) -> bool {
 	if x.ios {return ios_write_output(t, x, dir, lib)}
 	if x.android {return android_write_output(t, x, dir, lib)}
+	if x.windows {return cross_write_windows(t, x, dir)}
 	if appimage {return cross_write_appimage(t, x, dir, lib)}
 	_ = os.remove(pjoin({dir, appimage_file(appimage_arch({cross = x}))}, context.temp_allocator)) // (an earlier AppImage build's)
 	b := strings.builder_make(context.temp_allocator)
@@ -207,6 +258,36 @@ cross_write_extras :: proc(t: ^Task, x: ^Cross_Target, dir, lib: string, appimag
 	return os.write_entire_file(pjoin({dir, "README.txt"}, context.temp_allocator), r.buf[:]) == nil
 }
 
+// Windows on ARM: AlbaRecomp.exe (linked) with its .cfg (paths from its own folder), cdrive/, the Steam helper (32-bit
+// x86: Windows on ARM runs it emulated -- src/runtime/host_steam.c looks beside the game) and README.txt
+@(private = "file")
+cross_write_windows :: proc(t: ^Task, x: ^Cross_Target, dir: string) -> bool {
+	b := strings.builder_make(context.temp_allocator)
+	fmt.sbprintf(&b, "# AlbaRecomp's settings for %s, written by the launcher's Cross-Compile Build.\n", x.name)
+	fmt.sbprintf(&b, "# A path that starts with ./ is from this folder. The environment overrides any of them.\n")
+	fmt.sbprintf(&b, "XRC_GAME_DIR=./FINAL FANTASY XIII-2\n")
+	fmt.sbprintf(&b, "XRC_EXE=./FINAL FANTASY XIII-2/alba_data/prog/win/bin/ffxiii2img.exe\n")
+	fmt.sbprintf(&b, "XRC_CDRIVE=./cdrive\n")
+	cfg_game_lines(&b, {cross = x})
+	if os.write_entire_file(pjoin({dir, GAME_NAME + ".cfg"}, context.temp_allocator), b.buf[:]) != nil {return false}
+	_ = os.make_directory_all(pjoin({dir, "cdrive"}, context.temp_allocator))
+	if h, hok := bundle_read("tools/steamhelper.exe", context.temp_allocator); hok {_ = os.write_entire_file(pjoin({dir, "steamhelper.exe"}, context.temp_allocator), h)}
+	r := strings.builder_make(context.temp_allocator)
+	fmt.sbprintf(&r, "AlbaRecomp for %s\n", x.name)
+	fmt.sbprintf(&r, "============================\n\n")
+	fmt.sbprintf(&r, "Built by the AlbaRecomp launcher's Cross-Compile tab, for a Windows on ARM PC (CPU: %s).\n\n", cross_cpu(x))
+	fmt.sbprintf(&r, "To play there:\n")
+	fmt.sbprintf(&r, "  1. Copy this whole folder to that PC.\n")
+	fmt.sbprintf(&r, "  2. Put your FINAL FANTASY XIII-2 folder inside it, named \"FINAL FANTASY XIII-2\"\n")
+	fmt.sbprintf(&r, "     (or change XRC_GAME_DIR and XRC_EXE in %s.cfg to where it is, e.g. your Steam library's).\n", GAME_NAME)
+	fmt.sbprintf(&r, "     Cutscenes play from the game's own movie files (Bink2): nothing to convert.\n")
+	fmt.sbprintf(&r, "  3. Run %s.exe. It needs the PC's Vulkan driver (Snapdragon X PCs have one; on older ones install\n", GAME_NAME)
+	fmt.sbprintf(&r, "     Qualcomm's latest graphics driver, or Microsoft's \"OpenCL, OpenGL, and Vulkan Compatibility Pack\").\n\n")
+	fmt.sbprintf(&r, "Steam (achievements, \"Playing\" on your profile): start Steam first; steamhelper.exe here talks to it.\n")
+	fmt.sbprintf(&r, "Saves go in cdrive/ here. To bring your saves from your other PC, copy the launcher's cdrive folder over this one.\n")
+	return os.write_entire_file(pjoin({dir, "README.txt"}, context.temp_allocator), r.buf[:]) == nil
+}
+
 // As AppImage: AlbaRecomp-<arch>.AppImage (its .cfg inside: the game's options; the install and the saves beside it,
 // set by its AppRun) and README.txt -- in place of the program, its .cfg and cdrive/ (an earlier plain build's go)
 @(private = "file")
@@ -240,7 +321,7 @@ cross_write_appimage :: proc(t: ^Task, x: ^Cross_Target, dir, exe: string) -> bo
 }
 
 // ---------------------------------------------------------------------------------------------- the tab
-draw_cross :: proc(g: ^Gui, r: ui.Rect) {
+draw_cross :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	running := sync.atomic_load(&task.running)
 	active := !running
 	gs := get_game()
@@ -250,7 +331,7 @@ draw_cross :: proc(g: ^Gui, r: ui.Rect) {
 	bottom, top := ui.cut_bottom(r, px(g, 44))
 	_, top = ui.cut_bottom(top, px(g, 16))
 	ai_row: ui.Rect // (a Linux target: As AppImage, above the Build button)
-	if !x.android && !x.ios {
+	if !x.android && !x.ios && !x.windows {
 		ai_row, top = ui.cut_bottom(top, px(g, 32))
 		_, top = ui.cut_bottom(top, px(g, 10))
 	}
@@ -308,6 +389,9 @@ draw_cross :: proc(g: ^Gui, r: ui.Rect) {
 		ctrl, note := next(g, oi, &row, row_h, label_w, ctrl_w, "Compiler:")
 		if !deps_checked {
 			label(g, g.font, "Looking for compilers…", ctrl, DIM)
+		} else if cc == "" && why == "" && x.windows {
+			label(g, g.font, "LLVM-MinGW at Build", ctrl, TEXT)
+			label(g, g.small, "Windows on ARM needs LLVM-MinGW's Clang: the Build downloads and installs it first (once).", note, DIM)
 		} else if cc == "" {
 			label(g, g.font, "No Clang found", ctrl, BAD)
 			label(g, g.small, why, note, BAD)
@@ -354,7 +438,7 @@ draw_cross :: proc(g: ^Gui, r: ui.Rect) {
 	if button(g, build_r, fmt.tprintf("Build for %s", x.name), can, primary = true, f = g.bold) {
 		task_start(fmt.tprintf("Build for %s", x.name), proc(t: ^Task) {cross_build_task(t)})
 	}
-	if !x.android && !x.ios && appimage_switch(g, "xappimage", build_r, ai_row, &settings.cross_appimage, active) {save_settings()}
+	if !x.android && !x.ios && !x.windows && appimage_switch(g, "xappimage", build_r, ai_row, &settings.cross_appimage, active) {save_settings()}
 	tip := running ? "Wait for the current task to finish." : !gs.ok ? "Needs the game (its exe is read for the build): choose its folder on the Home tab." : why != "" ? why : x.ios && ios_sdk_path_cached() == "" ? ios_sdk_why() : fmt.tprintf("Builds the game for %s into %s.", x.name, out)
 	tooltip_zone(g, "xbuild", build_r, tip)
 	if running {
@@ -362,5 +446,5 @@ draw_cross :: proc(g: ^Gui, r: ui.Rect) {
 		if button(g, cr, "Cancel") {task_cancel()}
 	}
 	_, after = ui.cut_top(after, px(g, 10))
-	draw_task(g, after, running)
+	draw_task(g, w, after, running)
 }

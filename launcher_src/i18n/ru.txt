@@ -2651,3 +2651,105 @@ Saves per Steam Account: each account's Steam Cloud saves go into its own folder
 	Сохранения для каждого аккаунта Steam: облачные сохранения Steam каждого аккаунта попадают в его папку (steam_<аккаунт>) в %s
 21:9, 32:9 and 48:9: the 3D drawn across the whole width
 	21:9, 32:9 и 48:9: 3D на всю ширину
+The game's folder is not set: press Browse… on the Home tab and choose the game's folder.
+	Папка игры не задана: нажмите «Обзор…» на вкладке «Главная» и выберите папку игры.
+The game is not in the folder that is set: press Browse… on the Home tab and choose the game's folder.
+	Игры нет в заданной папке: нажмите «Обзор…» на вкладке «Главная» и выберите папку игры.
+Built %s: install it on the iPhone / iPad with a sideloading tool (AltStore, SideStore, Sideloadly); %s says how, and where the game's files go.
+	Собрано: %s. Установите на iPhone / iPad с помощью инструмента для sideloading (AltStore, SideStore, Sideloadly); в %s сказано, как это сделать и куда положить файлы игры.
+iPhone XS / XR, iPad 8 and later (Default)
+	iPhone XS / XR, iPad 8 и новее (по умолчанию)
+iPhone 12, iPad Air 4 and later (A14)
+	iPhone 12, iPad Air 4 и новее (A14)
+iPad Pro / Air with M1 and later
+	iPad Pro / Air с M1 и новее
+iPhone / iPad, iOS 15 or newer: an .ipa to sideload (AltStore, SideStore); needs Apple's iPhoneOS SDK
+	iPhone / iPad, iOS 15 или новее: .ipa для sideloading (AltStore, SideStore); нужен iPhoneOS SDK от Apple
+Found
+	Найден
+1 .dat file in this folder.
+	В этой папке 1 файл .dat.
+%d .dat files in this folder.
+	Файлов .dat в этой папке: %d.
+Needs Apple's iPhoneOS SDK (iPhoneOS<version>.sdk: from Xcode on a Mac -- xcrun --sdk iphoneos --show-sdk-path) in %s or beside the launcher.
+	Нужен iPhoneOS SDK от Apple (iPhoneOS<version>.sdk: из Xcode на Mac -- xcrun --sdk iphoneos --show-sdk-path) в %s или рядом с лаунчером.
+Cannot copy %s into the app.
+	Не удалось скопировать %s в приложение.
+This launcher carries no MoltenVK for iOS (%s).
+	В этом лаунчере нет MoltenVK для iOS (%s).
+Cannot sign the app: %s
+	Не удалось подписать приложение: %s
+Cannot write %s: %s
+	Не удалось записать %s: %s
+Quarter
+	Четверть
+Battle effects cost about a sixteenth of the GPU time, visibly softer; for the weakest GPUs
+	Боевые эффекты занимают около 1/16 времени GPU, заметно мягче; для самых слабых GPU
+%d HD archives are missing or damaged: Import ZIP Again
+	Отсутствующих или повреждённых HD-архивов: %d — импортируйте ZIP заново
+%d places in the game's archives for them (the install's and HD Textures')
+	Мест для них в архивах игры: %d (установки и HD-текстур)
+%d places in the game's archives for them (the install's)
+	Мест для них в архивах игры: %d (установки)
+(If %s is already on the device from an APK signed with another key -- another data folder or computer, or RecompLauncher -- Android refuses this one, and some phones only say the APK is damaged. Then uninstall the app first: the saves stay in the "%s Saves" folder on the phone, but the game files in its own folder go with it.)
+	(Если %s уже установлена на устройстве из APK, подписанного другим ключом (другая папка данных или компьютер либо RecompLauncher), Android отклонит этот APK, а некоторые телефоны сообщают лишь, что APK повреждён. Тогда сначала удалите приложение: сохранения останутся в папке «%s Saves» на телефоне, но файлы игры в её собственной папке будут удалены вместе с ним.)
+1 HD archive is missing or damaged: Import ZIP Again
+	1 HD-архив отсутствует или повреждён: импортируйте ZIP заново
+A file could not be written (in use, or blocked by a security program): close the game if it runs, allow the launcher's folders in the antivirus, then Build again.
+	Не удалось записать файл (он занят или заблокирован защитной программой): закройте игру, если она запущена, разрешите папки лаунчера в антивирусе и снова нажмите «Собрать».
+A file the link needs is missing (a security program may have removed it, or an earlier build was stopped half-way): Clear Cache, then Build again.
+	Отсутствует файл, нужный для компоновки (его могла удалить защитная программа, или предыдущая сборка была прервана на полпути): «Очистить кэш», затем снова «Собрать».
+Copy Log
+	Копировать журнал
+HD archives (%d zones) checked -- not the game's own
+	HD-архивы (зон: %d) проверены -- не собственные архивы игры
+HD archives (white_img and %d zones) checked -- not the game's own
+	HD-архивы (white_img и зон: %d) проверены -- не собственные архивы игры
+LB + RB (Hold)
+	LB + RB (удерживать)
+Open Log
+	Открыть журнал
+Options Menu
+	Меню настроек
+Puts the whole log on the clipboard: paste it into a bug report.
+	Копирует весь журнал в буфер обмена: вставьте его в сообщение об ошибке.
+Some functions were not found: the compiled files are from another launcher version or compiler, or are damaged. Clear Cache, then Build again; if it stays, send the whole log (Copy Log) with a bug report.
+	Некоторые функции не найдены: скомпилированные файлы от другой версии лаунчера или другого компилятора либо повреждены. «Очистить кэш», затем снова «Собрать»; если не поможет, отправьте весь журнал («Копировать журнал») с сообщением об ошибке.
+The APK signing key of %s is used (copied here): the APK installs over the app that folder's builds signed.
+	Используется ключ подписи APK из %s (скопирован сюда): APK установится поверх приложения, подписанного сборками из той папки.
+The compiler (%s) is too old or not the one the launcher expects: Check again on the Home tab offers to install a newer one (LLVM-MinGW), or pick another with Choose clang.
+	Компилятор (%s) слишком старый или не тот, что ожидает лаунчер: «Проверить снова» на вкладке «Главная» предложит установить более новый (LLVM-MinGW), или выберите другой кнопкой «Выбрать clang».
+The controller buttons that open the in-game options menu: LB + RB must be held a moment (a quick press of both still reaches the game). F1 on the keyboard always opens it.
+	Кнопки контроллера, открывающие меню настроек в игре: LB + RB нужно ненадолго удержать (короткое нажатие обеих по-прежнему передаётся игре). F1 на клавиатуре открывает его всегда.
+The disk is full: free some space on the drive of the data folder and of the output folder, then Build again.
+	Диск заполнен: освободите место на диске папки данных и папки вывода, затем снова нажмите «Собрать».
+The linker (%s, run through Clang) could not be started%s. Is it still there, or did a security program block or remove it? Check again (Home) re-checks it.
+	Не удалось запустить компоновщик (%s, через Clang)%s. Он на месте, или его заблокировала либо удалила защитная программа? «Проверить снова» («Главная») проверит его заново.
+The linker ran out of memory: close other programs, then Build again.
+	Компоновщику не хватило памяти: закройте другие программы и снова нажмите «Собрать».
+The linker stopped without a message (exit code %s). %s
+	Компоновщик остановился без сообщения (код выхода %s). %s
+The whole log: %s
+	Весь журнал: %s
+This launcher's data folder: %s (%v). The HD archives the game should read: %s; the 4K GUI textures: %s.
+	Папка данных этого лаунчера: %s (%v). HD-архивы, которые должна читать игра: %s; 4K-текстуры интерфейса: %s.
+Snapdragon 8cx Gen 3 (Surface Pro 9 5G and alike)
+	Snapdragon 8cx Gen 3 (Surface Pro 9 5G и подобные)
+Snapdragon X Elite / Plus (Copilot+ PCs)
+	Snapdragon X Elite / Plus (ПК Copilot+)
+Windows 11 on ARM with Vulkan drivers (Snapdragon PCs): a folder with the game's exe
+	Windows 11 на ARM с драйверами Vulkan (ПК на Snapdragon): папка с exe-файлом игры
+Needs LLVM-MinGW (github.com/mstorsjo/llvm-mingw, the release for this computer): put its bin folder in PATH, then Check again on the Home tab.
+	Нужен LLVM-MinGW (github.com/mstorsjo/llvm-mingw, выпуск для этого компьютера): добавьте его папку bin в PATH, затем «Проверить снова» на вкладке «Главная».
+Needs LLVM's linker (ld.lld) beside LLVM-MinGW's Clang: is that LLVM-MinGW whole?
+	Нужен компоновщик LLVM (ld.lld) рядом с Clang из LLVM-MinGW: этот LLVM-MinGW полный?
+Windows ARM64 needs LLVM-MinGW (its Clang has Windows on ARM's files): installing it
+	Для Windows ARM64 нужен LLVM-MinGW (в его Clang есть файлы для Windows на ARM): установка
+LLVM-MinGW was installed, but its Clang has no Windows on ARM files.
+	LLVM-MinGW установлен, но в его Clang нет файлов для Windows на ARM.
+LLVM-MinGW at Build
+	LLVM-MinGW при сборке
+Windows on ARM needs LLVM-MinGW's Clang: the Build downloads and installs it first (once).
+	Для Windows на ARM нужен Clang из LLVM-MinGW: «Собрать» сначала скачает и установит его (один раз).
+This launcher's APK files for %s are damaged (%s: AndroidManifest.xml is not compiled). Please report it: an APK made from them would not install.
+	APK-файлы этого лаунчера для %s повреждены (%s: AndroidManifest.xml не скомпилирован). Сообщите об этом: APK, собранный из них, не установится.

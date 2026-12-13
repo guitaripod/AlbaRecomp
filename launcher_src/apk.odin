@@ -48,6 +48,23 @@ apk_key :: proc(t: ^Task, priv: ^ecdsa.Private_Key) -> (cert: []u8, ok: bool) {
 	if kerr == nil && cerr == nil && len(kb) == 32 && len(cb) > 0 && ecdsa.private_key_set_bytes(priv, .SECP256R1, kb) {
 		return cb, true
 	}
+	// none here: an earlier data folder's (the old place, or the one beside the launcher) -- the same key, so this build
+	// still installs over the app that one signed. (A new key: Android refuses the update until the app is uninstalled
+	// -- some phones only say the APK is damaged, Alba #28)
+	{
+		home := launcher_home()
+		for d in ([]string{data_dir_old(), home != "" ? pjoin({home, DATA_FOLDER_NAME}, context.temp_allocator) : ""}) {
+			if d == "" || path_same(d, data_dir) {continue}
+			k2, e1 := os.read_entire_file(pjoin({d, "android_key.bin"}, context.temp_allocator), context.temp_allocator)
+			c2, e2 := os.read_entire_file(pjoin({d, "android_cert.der"}, context.temp_allocator), context.temp_allocator)
+			if e1 == nil && e2 == nil && len(k2) == 32 && len(c2) > 0 && ecdsa.private_key_set_bytes(priv, .SECP256R1, k2) {
+				_ = os.write_entire_file(key_path, k2)
+				_ = os.write_entire_file(cert_path, c2)
+				logf(t, "The APK signing key of %s is used (copied here): the APK installs over the app that folder's builds signed.", d)
+				return c2, true
+			}
+		}
+	}
 	if !crypto.HAS_RAND_BYTES || !ecdsa.private_key_generate(priv, .SECP256R1) {
 		log_line(t, "Cannot make the APK's signing key (no random numbers from the system).")
 		return nil, false
@@ -108,6 +125,7 @@ apk_key :: proc(t: ^Task, priv: ^ecdsa.Private_Key) -> (cert: []u8, ok: bool) {
 		return nil, false
 	}
 	logf(t, "A new signing key for your APKs: %s (keep it: an update installs over the app only when signed by the same key)", key_path)
+	logf(t, "(If %s is already on the device from an APK signed with another key -- another data folder or computer, or RecompLauncher -- Android refuses this one, and some phones only say the APK is damaged. Then uninstall the app first: the saves stay in the \"%s Saves\" folder on the phone, but the game files in its own folder go with it.)", GAME_NAME, GAME_NAME)
 	return der, true
 }
 
@@ -315,6 +333,9 @@ android_write_output :: proc(t: ^Task, x: ^Cross_Target, dir, lib: string) -> bo
 	so, lerr := os.read_entire_file(lib, context.allocator)
 	defer delete(so)
 	if merr != nil || aerr != nil {logf(t, "This launcher carries no APK files for %s (%s).", x.name, src); return false}
+	// (the manifest compiled -- Android's binary XML, chunk type 3 -- never the text one: 12-13, AlbaRecomp v18 packed a text
+	// manifest and every phone called the APK damaged, issue #28)
+	if len(manifest) < 8 || manifest[0] != 3 || manifest[1] != 0 {logf(t, "This launcher's APK files for %s are damaged (%s: AndroidManifest.xml is not compiled). Please report it: an APK made from them would not install.", x.name, src); return false}
 	if lerr != nil {logf(t, "Cannot read %s.", lib); return false}
 	cfg := strings.builder_make(context.temp_allocator)
 	fmt.sbprintf(&cfg, "# AlbaRecomp's settings for %s, written by the launcher's Cross-Compile Build.\n", x.name)

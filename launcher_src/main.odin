@@ -655,7 +655,7 @@ draw_window :: proc(g: ^Gui, w: ^platform.Window) {
 	case .Build_Options:
 		draw_options(g, w, rest, true)
 	case .Cross:
-		draw_cross(g, rest)
+		draw_cross(g, w, rest)
 	case .Features:
 		draw_features(g, w, rest)
 	case .Input:
@@ -848,7 +848,7 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	_, after2 = ui.cut_top(after2, px(g, 10))
 
 	// ---- what is running: name, progress, status, the log
-	draw_task(g, after2, running)
+	draw_task(g, w, after2, running)
 }
 
 compiler_label :: proc(path: string) -> string {
@@ -856,7 +856,7 @@ compiler_label :: proc(path: string) -> string {
 	return path
 }
 
-draw_task :: proc(g: ^Gui, r: ui.Rect, running: bool) {
+draw_task :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, running: bool) {
 	if r.h < px(g, 60) {return}
 	card(g, r)
 	inner := ui.inset_xy(r, px(g, 16), px(g, 12))
@@ -869,6 +869,19 @@ draw_task :: proc(g: ^Gui, r: ui.Rect, running: bool) {
 	hisz := px(g, 18)
 	draw_icon(g, "activity", {head.x, head.y + (head.h - hisz) / 2, hisz, hisz}, running || task.name == "" ? ACCENT : tc)
 	label(g, g.bold, fmt.tprintf("%s%s", name, state), {head.x + hisz + px(g, 10), head.y, head.w - hisz - px(g, 10), head.h}, tc)
+	if !running && task.failed && task.log_file != "" { 	// (the whole log: task_save_log)
+		bw := px(g, 104)
+		ob := ui.Rect{head.x + head.w - bw, head.y - px(g, 3), bw, head.h + px(g, 4)}
+		cb := ui.Rect{ob.x - bw - px(g, 8), ob.y, bw, ob.h}
+		if button(g, ob, "Open Log") {open_url(task.log_file)}
+		tooltip_zone(g, "tasklogopen", ob, task.log_file)
+		if button(g, cb, "Copy Log") {
+			b := strings.builder_make(context.temp_allocator)
+			for l in task.log {strings.write_string(&b, l); strings.write_byte(&b, '\n')}
+			_ = platform.set_clipboard_text(w, strings.to_string(b))
+		}
+		tooltip_zone(g, "tasklogcopy", cb, "Puts the whole log on the clipboard: paste it into a bug report.")
+	}
 	pb, rest2 := ui.cut_top(rest, px(g, 14))
 	prog := task.progress
 	if !running && prog < 0 {prog = 0}
@@ -881,6 +894,16 @@ draw_task :: proc(g: ^Gui, r: ui.Rect, running: bool) {
 		if el := time.tick_since(task.status_at); el >= 30 * time.Second {
 			status = fmt.tprintf("%s   (%d:%02d on this step)", status, int(el / time.Minute), int(el / time.Second) % 60)
 		}
+	}
+	if !running && task.failed && logr.h < 6 * g.small.line_height {
+		// (little room for the log -- the Cross-Compile tab: what went wrong instead of the step it stopped at, the
+		// tool's own words, red; the whole log behind Copy Log / Open Log)
+		area := ui.Rect{st.x, st.y, st.w, st.h + logr.h}
+		elh := g.small.line_height
+		errs := task_error_lines(&task, max(1, area.h / elh))
+		for e, i in errs {label(g, g.small, e, {area.x, area.y + i * elh, area.w, elh}, BAD, raw = true)}
+		tooltip_zone(g, "taskerrs", area, strings.join(task_error_lines(&task, 14), "\n", context.temp_allocator))
+		return
 	}
 	label(g, g.small, status, st, DIM)
 	_, logr = ui.cut_top(logr, px(g, 6))

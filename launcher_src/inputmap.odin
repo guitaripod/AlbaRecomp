@@ -141,7 +141,13 @@ key_map_parse :: proc(v: string) {
 		if ok1 && ok2 && k > 0 && k < 256 && p > 0 && p < 256 {key_set(p, k)}
 	}
 }
+// the controller shortcut of the in-game options menu (F1 on the keyboard always): XRC_MENU_COMBO -- XIII-2 holds LB + RB
+// 600 ms (pressed together they are a command of its own)
+MENU_COMBO_ITEMS :: [2]string{"Start + Select", "LB + RB (Hold)"}
+MENU_COMBO_IDS :: [2]string{"startselect", "lbrbhold"}
 input_map_cfg_lines :: proc(b: ^strings.Builder, s: Settings) {
+	ids := MENU_COMBO_IDS
+	fmt.sbprintf(b, "XRC_MENU_COMBO=%s\n", ids[min(int(s.menu_combo), 1)])
 	if t := pad_map_text(s); t != "" {fmt.sbprintf(b, "XRC_PAD_MAP=%s\n", t)}
 	if t := key_map_text(s); t != "" {fmt.sbprintf(b, "XRC_KEY_MAP=%s\n", t)}
 }
@@ -157,7 +163,7 @@ draw_input_map :: proc(g: ^Gui, r: ui.Rect) {
 	row_h := px(g, 46)
 	remapped := make([dynamic]int, context.temp_allocator) // (the keys acting as another)
 	for p in 1 ..< 256 {if key_game(settings, p) != p {append(&remapped, p)}}
-	nrows := 8 + 1 + len(remapped) + 2 // (the controller: 8 rows of two, Reset; the keyboard: a row a remapped key, Remap a Key…, Reset)
+	nrows := 8 + 1 + 1 + len(remapped) + 2 // (the controller: 8 rows of two, Reset, the options menu's shortcut; the keyboard: a row a remapped key, Remap a Key…, Reset)
 	total := px(g, 4) + 2 * px(g, 34) + px(g, 18) + nrows * row_h + px(g, 16)
 	oc := rest
 	if total <= rest.h {oc, _ = ui.cut_top(rest, total)}
@@ -232,6 +238,17 @@ draw_input_map :: proc(g: ^Gui, r: ui.Rect) {
 		bw := px(g, 170)
 		if button(g, {oi.x, y + (row_h - px(g, 32)) / 2, bw, px(g, 32)}, "Reset Controller", active && pad_map_text(settings) != "") {settings.pad_map = {}; changed = true}
 		note_text(g, "The game's prompts keep showing its own buttons. Two inputs never share a button: picking one that's taken swaps them.", {oi.x + bw + px(g, 16), y, oi.w - bw - px(g, 16), row_h}, DIM)
+		row += row_h
+		// the in-game options menu's controller shortcut
+		y = oi.y + row
+		separator(g, {oi.x, y, oi.w, 1})
+		lw := min(px(g, 200), (oi.w - px(g, 28)) / 4)
+		label(g, g.font, "Options Menu", {oi.x, y, lw, row_h}, TEXT)
+		mi := MENU_COMBO_ITEMS
+		dw := min(px(g, 240), oi.w / 3)
+		if n, ch := dropdown(g, "menu_combo", {oi.x + lw, y + (row_h - px(g, 32)) / 2, dw, px(g, 32)}, mi[:], int(settings.menu_combo), active = active); ch {settings.menu_combo = u8(n); changed = true}
+		mnote := "The controller buttons that open the in-game options menu: LB + RB must be held a moment (a quick press of both still reaches the game). F1 on the keyboard always opens it."
+		note_text(g, mnote, {oi.x + lw + dw + px(g, 16), y, oi.w - lw - dw - px(g, 16), row_h}, DIM)
 		row += row_h
 	}
 	section(g, oi, &row, "Keyboard", "Keys that act as other keys of the game")

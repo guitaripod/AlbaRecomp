@@ -2661,3 +2661,105 @@ Saves per Steam Account: each account's Steam Cloud saves go into its own folder
 	Steam 계정별 세이브: 각 계정의 Steam 클라우드 세이브는 %s 안의 자기 폴더(steam_<계정>)로 들어갑니다
 21:9, 32:9 and 48:9: the 3D drawn across the whole width
 	21:9, 32:9, 48:9: 3D를 가로 전체에 그립니다
+The game's folder is not set: press Browse… on the Home tab and choose the game's folder.
+	게임 폴더가 설정되지 않았습니다: 홈 탭에서 찾아보기…를 눌러 게임 폴더를 선택하세요.
+The game is not in the folder that is set: press Browse… on the Home tab and choose the game's folder.
+	설정된 폴더에 게임이 없습니다: 홈 탭에서 찾아보기…를 눌러 게임 폴더를 선택하세요.
+Built %s: install it on the iPhone / iPad with a sideloading tool (AltStore, SideStore, Sideloadly); %s says how, and where the game's files go.
+	%s 빌드 완료: 사이드로딩 도구(AltStore, SideStore, Sideloadly)로 iPhone / iPad에 설치하세요. 방법과 게임 파일 위치는 %s에 있습니다.
+iPhone XS / XR, iPad 8 and later (Default)
+	iPhone XS / XR, iPad 8 이후(기본값)
+iPhone 12, iPad Air 4 and later (A14)
+	iPhone 12, iPad Air 4 이후(A14)
+iPad Pro / Air with M1 and later
+	M1 이후의 iPad Pro / Air
+iPhone / iPad, iOS 15 or newer: an .ipa to sideload (AltStore, SideStore); needs Apple's iPhoneOS SDK
+	iPhone / iPad, iOS 15 이상: 사이드로드용 .ipa(AltStore, SideStore); Apple의 iPhoneOS SDK 필요
+Found
+	찾음
+1 .dat file in this folder.
+	이 폴더에 .dat 파일 1개.
+%d .dat files in this folder.
+	이 폴더에 .dat 파일 %d개가 있습니다.
+Needs Apple's iPhoneOS SDK (iPhoneOS<version>.sdk: from Xcode on a Mac -- xcrun --sdk iphoneos --show-sdk-path) in %s or beside the launcher.
+	Apple의 iPhoneOS SDK(iPhoneOS<version>.sdk: Mac의 Xcode에서 -- xcrun --sdk iphoneos --show-sdk-path)가 %s 또는 런처 옆에 필요합니다.
+Cannot copy %s into the app.
+	%s을(를) 앱에 복사할 수 없습니다.
+This launcher carries no MoltenVK for iOS (%s).
+	이 런처에는 iOS용 MoltenVK가 없습니다(%s).
+Cannot sign the app: %s
+	앱에 서명할 수 없습니다: %s
+Cannot write %s: %s
+	%s을(를) 쓸 수 없습니다: %s
+Quarter
+	4분의 1
+Battle effects cost about a sixteenth of the GPU time, visibly softer; for the weakest GPUs
+	전투 효과의 GPU 부담이 약 16분의 1로 줄고 눈에 띄게 부드럽게 표시. 가장 약한 GPU용
+%d HD archives are missing or damaged: Import ZIP Again
+	HD 아카이브 %d개가 없거나 손상되었습니다: ZIP을 다시 가져오세요
+%d places in the game's archives for them (the install's and HD Textures')
+	게임 아카이브 내 해당 위치 %d곳 (설치본과 HD 텍스처)
+%d places in the game's archives for them (the install's)
+	게임 아카이브 내 해당 위치 %d곳 (설치본)
+(If %s is already on the device from an APK signed with another key -- another data folder or computer, or RecompLauncher -- Android refuses this one, and some phones only say the APK is damaged. Then uninstall the app first: the saves stay in the "%s Saves" folder on the phone, but the game files in its own folder go with it.)
+	(%s이(가) 다른 키로 서명된 APK로 이미 기기에 설치되어 있다면(다른 데이터 폴더나 컴퓨터, 또는 RecompLauncher) Android가 이 APK를 거부하며, 일부 휴대폰은 APK가 손상되었다고만 표시합니다. 이 경우 먼저 앱을 제거하세요. 세이브는 휴대폰의 "%s Saves" 폴더에 남지만, 앱 전용 폴더의 게임 파일은 함께 삭제됩니다.)
+1 HD archive is missing or damaged: Import ZIP Again
+	HD 아카이브 1개가 없거나 손상되었습니다: ZIP을 다시 가져오세요
+A file could not be written (in use, or blocked by a security program): close the game if it runs, allow the launcher's folders in the antivirus, then Build again.
+	파일을 쓸 수 없습니다(사용 중이거나 보안 프로그램이 차단). 게임이 실행 중이면 종료하고, 백신 프로그램에서 런처 폴더를 허용한 뒤 다시 빌드하세요.
+A file the link needs is missing (a security program may have removed it, or an earlier build was stopped half-way): Clear Cache, then Build again.
+	링크에 필요한 파일이 없습니다(보안 프로그램이 삭제했거나 이전 빌드가 중간에 중단되었을 수 있습니다). 캐시 지우기 후 다시 빌드하세요.
+Copy Log
+	로그 복사
+HD archives (%d zones) checked -- not the game's own
+	HD 아카이브(%d개 구역) 확인됨 -- 게임 원본 아님
+HD archives (white_img and %d zones) checked -- not the game's own
+	HD 아카이브(white_img 및 %d개 구역) 확인됨 -- 게임 원본 아님
+LB + RB (Hold)
+	LB + RB (길게 누르기)
+Open Log
+	로그 열기
+Options Menu
+	옵션 메뉴
+Puts the whole log on the clipboard: paste it into a bug report.
+	전체 로그를 클립보드에 복사합니다. 버그 보고서에 붙여 넣으세요.
+Some functions were not found: the compiled files are from another launcher version or compiler, or are damaged. Clear Cache, then Build again; if it stays, send the whole log (Copy Log) with a bug report.
+	일부 함수를 찾을 수 없습니다. 컴파일된 파일이 다른 런처 버전이나 다른 컴파일러의 것이거나 손상되었습니다. 캐시 지우기 후 다시 빌드하세요. 계속되면 전체 로그(로그 복사)를 버그 보고서와 함께 보내 주세요.
+The APK signing key of %s is used (copied here): the APK installs over the app that folder's builds signed.
+	%s의 APK 서명 키를 사용합니다(여기로 복사함). 그 폴더의 빌드로 서명된 앱 위에 APK가 설치됩니다.
+The compiler (%s) is too old or not the one the launcher expects: Check again on the Home tab offers to install a newer one (LLVM-MinGW), or pick another with Choose clang.
+	컴파일러(%s)가 너무 오래되었거나 런처가 기대하는 것이 아닙니다. 홈 탭의 다시 확인에서 최신 버전(LLVM-MinGW) 설치를 제안하며, clang 선택으로 다른 것을 고를 수도 있습니다.
+The controller buttons that open the in-game options menu: LB + RB must be held a moment (a quick press of both still reaches the game). F1 on the keyboard always opens it.
+	게임 내 옵션 메뉴를 여는 컨트롤러 버튼입니다. LB + RB는 잠시 길게 눌러야 합니다(둘을 짧게 누르면 그대로 게임에 전달됩니다). 키보드의 F1은 항상 메뉴를 엽니다.
+The disk is full: free some space on the drive of the data folder and of the output folder, then Build again.
+	디스크가 가득 찼습니다. 데이터 폴더와 출력 폴더가 있는 드라이브의 공간을 확보한 뒤 다시 빌드하세요.
+The linker (%s, run through Clang) could not be started%s. Is it still there, or did a security program block or remove it? Check again (Home) re-checks it.
+	링커(%s, Clang을 통해 실행)를 시작할 수 없습니다%s. 아직 있는지, 보안 프로그램이 차단하거나 삭제하지 않았는지 확인하세요. 홈의 다시 확인으로 다시 검사합니다.
+The linker ran out of memory: close other programs, then Build again.
+	링커의 메모리가 부족합니다. 다른 프로그램을 닫은 뒤 다시 빌드하세요.
+The linker stopped without a message (exit code %s). %s
+	링커가 메시지 없이 종료되었습니다(종료 코드 %s). %s
+The whole log: %s
+	전체 로그: %s
+This launcher's data folder: %s (%v). The HD archives the game should read: %s; the 4K GUI textures: %s.
+	이 런처의 데이터 폴더: %s (%v). 게임이 읽을 HD 아카이브: %s, 4K GUI 텍스처: %s.
+Snapdragon 8cx Gen 3 (Surface Pro 9 5G and alike)
+	Snapdragon 8cx Gen 3 (Surface Pro 9 5G 등)
+Snapdragon X Elite / Plus (Copilot+ PCs)
+	Snapdragon X Elite / Plus (Copilot+ PC)
+Windows 11 on ARM with Vulkan drivers (Snapdragon PCs): a folder with the game's exe
+	Vulkan 드라이버가 있는 Windows 11 on ARM(Snapdragon PC): 게임 exe가 든 폴더
+Needs LLVM-MinGW (github.com/mstorsjo/llvm-mingw, the release for this computer): put its bin folder in PATH, then Check again on the Home tab.
+	LLVM-MinGW가 필요합니다(github.com/mstorsjo/llvm-mingw, 이 컴퓨터용 릴리스). bin 폴더를 PATH에 추가한 뒤 홈 탭에서 다시 확인하세요.
+Needs LLVM's linker (ld.lld) beside LLVM-MinGW's Clang: is that LLVM-MinGW whole?
+	LLVM-MinGW의 Clang 옆에 LLVM 링커(ld.lld)가 필요합니다. 그 LLVM-MinGW가 온전한가요?
+Windows ARM64 needs LLVM-MinGW (its Clang has Windows on ARM's files): installing it
+	Windows ARM64에는 LLVM-MinGW가 필요합니다(그 Clang에 Windows on ARM 파일이 있음): 설치 중
+LLVM-MinGW was installed, but its Clang has no Windows on ARM files.
+	LLVM-MinGW를 설치했지만 그 Clang에 Windows on ARM 파일이 없습니다.
+LLVM-MinGW at Build
+	빌드 시 LLVM-MinGW
+Windows on ARM needs LLVM-MinGW's Clang: the Build downloads and installs it first (once).
+	Windows on ARM에는 LLVM-MinGW의 Clang이 필요합니다. 빌드할 때 먼저 내려받아 설치합니다(한 번만).
+This launcher's APK files for %s are damaged (%s: AndroidManifest.xml is not compiled). Please report it: an APK made from them would not install.
+	이 런처의 %s용 APK 파일이 손상되었습니다(%s: AndroidManifest.xml이 컴파일되지 않음). 신고해 주세요: 이것으로 만든 APK는 설치되지 않습니다.

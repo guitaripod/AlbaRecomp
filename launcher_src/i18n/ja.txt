@@ -2681,3 +2681,109 @@ Saves per Steam Account: each account's Steam Cloud saves go into its own folder
 	Steam アカウントごとのセーブ: 各アカウントの Steam クラウドのセーブは %s 内のそれぞれのフォルダー（steam_<アカウント>）に入ります
 21:9, 32:9 and 48:9: the 3D drawn across the whole width
 	21:9、32:9、48:9: 3D を横幅いっぱいに描画
+The game's folder is not set: press Browse… on the Home tab and choose the game's folder.
+	ゲームのフォルダーが設定されていません：ホームタブの「参照…」を押してゲームのフォルダーを選んでください。
+The game is not in the folder that is set: press Browse… on the Home tab and choose the game's folder.
+	設定されたフォルダーにゲームがありません：ホームタブの「参照…」を押してゲームのフォルダーを選んでください。
+Built %s: install it on the iPhone / iPad with a sideloading tool (AltStore, SideStore, Sideloadly); %s says how, and where the game's files go.
+	%s をビルドしました：サイドロードツール（AltStore、SideStore、Sideloadly）でiPhone / iPadにインストールしてください。方法とゲームファイルの置き場所は %s にあります。
+iPhone XS / XR, iPad 8 and later (Default)
+	iPhone XS / XR、iPad 8以降（デフォルト）
+iPhone 12, iPad Air 4 and later (A14)
+	iPhone 12、iPad Air 4以降（A14）
+iPad Pro / Air with M1 and later
+	M1以降のiPad Pro / Air
+iPhone / iPad, iOS 15 or newer: an .ipa to sideload (AltStore, SideStore); needs Apple's iPhoneOS SDK
+	iPhone / iPad、iOS 15以降：サイドロード用の.ipa（AltStore、SideStore）。AppleのiPhoneOS SDKが必要
+iOS SDK: %s
+	iOS SDK：%s
+iOS SDK:
+	iOS SDK：
+Found
+	見つかりました
+1 .dat file in this folder.
+	このフォルダーに .dat ファイルが 1 個あります。
+%d .dat files in this folder.
+	このフォルダーに .dat ファイルが %d 個あります。
+Needs Apple's iPhoneOS SDK (iPhoneOS<version>.sdk: from Xcode on a Mac -- xcrun --sdk iphoneos --show-sdk-path) in %s or beside the launcher.
+	AppleのiPhoneOS SDK（iPhoneOS<version>.sdk：MacのXcodeから -- xcrun --sdk iphoneos --show-sdk-path）が %s またはランチャーの横に必要です。
+Cannot copy %s into the app.
+	%s をアプリにコピーできません。
+This launcher carries no MoltenVK for iOS (%s).
+	このランチャーにはiOS用のMoltenVKがありません（%s）。
+Cannot sign the app: %s
+	アプリに署名できません：%s
+Cannot write %s: %s
+	%s に書き込めません：%s
+Quarter
+	4分の1
+Battle effects cost about a sixteenth of the GPU time, visibly softer; for the weakest GPUs
+	戦闘エフェクトの GPU 負荷が約 16 分の 1 に、目に見えて柔らかい表示。最も非力な GPU 向け
+%d HD archives are missing or damaged: Import ZIP Again
+	HDアーカイブが%d個見つからないか破損しています: ZIPを再インポートしてください
+%d places in the game's archives for them (the install's and HD Textures')
+	ゲームのアーカイブ内の該当箇所: %d(インストール分とHDテクスチャ分)
+%d places in the game's archives for them (the install's)
+	ゲームのアーカイブ内の該当箇所: %d(インストール分)
+(If %s is already on the device from an APK signed with another key -- another data folder or computer, or RecompLauncher -- Android refuses this one, and some phones only say the APK is damaged. Then uninstall the app first: the saves stay in the "%s Saves" folder on the phone, but the game files in its own folder go with it.)
+	(%s が別のキーで署名された APK から既に端末に入っている場合(別のデータフォルダーやコンピューター、または RecompLauncher)、Android はこの APK を拒否し、端末によっては「APK が破損している」とだけ表示されます。その場合は先にアプリをアンインストールしてください。セーブデータは端末の「%s Saves」フォルダーに残りますが、アプリ専用フォルダー内のゲームファイルは一緒に削除されます。)
+1 HD archive is missing or damaged: Import ZIP Again
+	HDアーカイブが1個見つからないか破損しています: ZIPを再インポートしてください
+A file could not be written (in use, or blocked by a security program): close the game if it runs, allow the launcher's folders in the antivirus, then Build again.
+	ファイルを書き込めませんでした(使用中、またはセキュリティソフトがブロック)。ゲームが起動中なら終了し、ウイルス対策ソフトでランチャーのフォルダーを許可してから、もう一度ビルドしてください。
+A file the link needs is missing (a security program may have removed it, or an earlier build was stopped half-way): Clear Cache, then Build again.
+	リンクに必要なファイルがありません(セキュリティソフトが削除したか、前回のビルドが途中で止められた可能性があります)。キャッシュを消去してから、もう一度ビルドしてください。
+Copy Log
+	ログをコピー
+HD archives (%d zones) checked -- not the game's own
+	HDアーカイブ(%dゾーン)を確認しました -- ゲーム本体のものではありません
+HD archives (white_img and %d zones) checked -- not the game's own
+	HDアーカイブ(white_img と %dゾーン)を確認しました -- ゲーム本体のものではありません
+LB + RB (Hold)
+	LB + RB(長押し)
+Open Log
+	ログを開く
+Options Menu
+	オプションメニュー
+Puts the whole log on the clipboard: paste it into a bug report.
+	ログ全体をクリップボードにコピーします。バグ報告に貼り付けてください。
+Some functions were not found: the compiled files are from another launcher version or compiler, or are damaged. Clear Cache, then Build again; if it stays, send the whole log (Copy Log) with a bug report.
+	一部の関数が見つかりません。コンパイル済みファイルが別のバージョンのランチャーや別のコンパイラーのものか、破損しています。キャッシュを消去してからもう一度ビルドしてください。それでも直らない場合は、ログ全体(ログをコピー)をバグ報告と一緒に送ってください。
+The APK signing key of %s is used (copied here): the APK installs over the app that folder's builds signed.
+	%s の APK 署名キーを使用します(ここにコピーしました)。そのフォルダーのビルドで署名されたアプリに上書きインストールできます。
+The compiler (%s) is too old or not the one the launcher expects: Check again on the Home tab offers to install a newer one (LLVM-MinGW), or pick another with Choose clang.
+	コンパイラー(%s)が古すぎるか、ランチャーが想定しているものではありません。ホームタブの「再確認」で新しいもの(LLVM-MinGW)をインストールできます。または「clang を選択」で別のものを選んでください。
+The controller buttons that open the in-game options menu: LB + RB must be held a moment (a quick press of both still reaches the game). F1 on the keyboard always opens it.
+	ゲーム内オプションメニューを開くコントローラーのボタン。LB + RB は少しの間長押しが必要です(両方を短く押した場合は通常どおりゲームに伝わります)。キーボードの F1 では常に開けます。
+The disk is full: free some space on the drive of the data folder and of the output folder, then Build again.
+	ディスクがいっぱいです。データフォルダーと出力先フォルダーのドライブの空き容量を増やしてから、もう一度ビルドしてください。
+The linker (%s, run through Clang) could not be started%s. Is it still there, or did a security program block or remove it? Check again (Home) re-checks it.
+	リンカー(%s、Clang 経由で実行)を起動できませんでした%s。まだ存在しますか? セキュリティソフトがブロックまたは削除していませんか? ホームの「再確認」で確認し直せます。
+The linker ran out of memory: close other programs, then Build again.
+	リンカーのメモリが不足しました。他のプログラムを閉じてから、もう一度ビルドしてください。
+The linker stopped without a message (exit code %s). %s
+	リンカーがメッセージなしで終了しました(終了コード %s)。%s
+The whole log: %s
+	ログ全体: %s
+This launcher's data folder: %s (%v). The HD archives the game should read: %s; the 4K GUI textures: %s.
+	このランチャーのデータフォルダー: %s(%v)。ゲームが読み込むHDアーカイブ: %s、4K GUIテクスチャ: %s。
+Snapdragon 8cx Gen 3 (Surface Pro 9 5G and alike)
+	Snapdragon 8cx Gen 3(Surface Pro 9 5G など)
+Snapdragon X Elite / Plus (Copilot+ PCs)
+	Snapdragon X Elite / Plus(Copilot+ PC)
+Windows 11 on ARM with Vulkan drivers (Snapdragon PCs): a folder with the game's exe
+	Vulkan ドライバーのある Windows 11 on ARM(Snapdragon PC): ゲームの exe が入ったフォルダー
+Needs LLVM-MinGW (github.com/mstorsjo/llvm-mingw, the release for this computer): put its bin folder in PATH, then Check again on the Home tab.
+	LLVM-MinGW が必要です(github.com/mstorsjo/llvm-mingw、このコンピューター用のリリース)。その bin フォルダーを PATH に追加してから、ホームタブで「再確認」してください。
+Needs LLVM's linker (ld.lld) beside LLVM-MinGW's Clang: is that LLVM-MinGW whole?
+	LLVM-MinGW の Clang と同じ場所に LLVM のリンカー(ld.lld)が必要です。その LLVM-MinGW は完全ですか?
+Windows ARM64 needs LLVM-MinGW (its Clang has Windows on ARM's files): installing it
+	Windows ARM64 には LLVM-MinGW が必要です(その Clang に Windows on ARM 用のファイルがあります): インストールしています
+LLVM-MinGW was installed, but its Clang has no Windows on ARM files.
+	LLVM-MinGW をインストールしましたが、その Clang には Windows on ARM 用のファイルがありません。
+LLVM-MinGW at Build
+	ビルド時に LLVM-MinGW
+Windows on ARM needs LLVM-MinGW's Clang: the Build downloads and installs it first (once).
+	Windows on ARM には LLVM-MinGW の Clang が必要です。ビルド時に最初にダウンロードしてインストールします(初回のみ)。
+This launcher's APK files for %s are damaged (%s: AndroidManifest.xml is not compiled). Please report it: an APK made from them would not install.
+	このランチャーの %s 用 APK ファイルが壊れています(%s: AndroidManifest.xml がコンパイルされていません)。報告してください: これから作った APK はインストールできません。

@@ -2625,3 +2625,111 @@ Saves per Steam Account: each account's Steam Cloud saves go into its own folder
 	Saves por conta Steam: os saves do Steam Cloud de cada conta vão para a pasta dela (steam_<conta>) em %s
 21:9, 32:9 and 48:9: the 3D drawn across the whole width
 	21:9, 32:9 e 48:9: o 3D em toda a largura
+The game's folder is not set: press Browse… on the Home tab and choose the game's folder.
+	A pasta do jogo não está definida: clique em Procurar… na aba Início e escolha a pasta do jogo.
+The game is not in the folder that is set: press Browse… on the Home tab and choose the game's folder.
+	O jogo não está na pasta definida: clique em Procurar… na aba Início e escolha a pasta do jogo.
+Built %s: install it on the iPhone / iPad with a sideloading tool (AltStore, SideStore, Sideloadly); %s says how, and where the game's files go.
+	%s compilado: instale-o no iPhone / iPad com uma ferramenta de sideloading (AltStore, SideStore, Sideloadly); %s explica como, e onde ficam os arquivos do jogo.
+iPhone XS / XR, iPad 8 and later (Default)
+	iPhone XS / XR, iPad 8 e posteriores (padrão)
+iPhone 12, iPad Air 4 and later (A14)
+	iPhone 12, iPad Air 4 e posteriores (A14)
+iPad Pro / Air with M1 and later
+	iPad Pro / Air com M1 e posteriores
+iPhone / iPad, iOS 15 or newer: an .ipa to sideload (AltStore, SideStore); needs Apple's iPhoneOS SDK
+	iPhone / iPad, iOS 15 ou mais recente: um .ipa para sideload (AltStore, SideStore); precisa do SDK iPhoneOS da Apple
+iOS SDK: %s
+	SDK do iOS: %s
+iOS SDK:
+	SDK do iOS:
+Found
+	Encontrado
+1 .dat file in this folder.
+	1 arquivo .dat nesta pasta.
+%d .dat files in this folder.
+	%d arquivos .dat nesta pasta.
+Needs Apple's iPhoneOS SDK (iPhoneOS<version>.sdk: from Xcode on a Mac -- xcrun --sdk iphoneos --show-sdk-path) in %s or beside the launcher.
+	Precisa do SDK iPhoneOS da Apple (iPhoneOS<version>.sdk: do Xcode em um Mac -- xcrun --sdk iphoneos --show-sdk-path) em %s ou ao lado do launcher.
+Cannot copy %s into the app.
+	Não foi possível copiar %s para o app.
+This launcher carries no MoltenVK for iOS (%s).
+	Este launcher não inclui o MoltenVK para iOS (%s).
+Cannot sign the app: %s
+	Não foi possível assinar o app: %s
+Cannot write %s: %s
+	Não foi possível gravar %s: %s
+Saves
+	Jogos salvos
+Quarter
+	Um quarto
+Battle effects cost about a sixteenth of the GPU time, visibly softer; for the weakest GPUs
+	Os efeitos de batalha custam cerca de um dezesseis avos do tempo de GPU, visivelmente mais suaves; para as GPUs mais fracas
+%d HD archives are missing or damaged: Import ZIP Again
+	%d arquivos HD estão faltando ou danificados: importe o ZIP de novo
+%d places in the game's archives for them (the install's and HD Textures')
+	%d lugares para eles nos arquivos do jogo (os da instalação e os das texturas HD)
+%d places in the game's archives for them (the install's)
+	%d lugares para eles nos arquivos do jogo (os da instalação)
+(If %s is already on the device from an APK signed with another key -- another data folder or computer, or RecompLauncher -- Android refuses this one, and some phones only say the APK is damaged. Then uninstall the app first: the saves stay in the "%s Saves" folder on the phone, but the game files in its own folder go with it.)
+	(Se %s já estiver no aparelho a partir de um APK assinado com outra chave -- outra pasta de dados ou outro computador, ou o RecompLauncher --, o Android recusa este, e alguns celulares só dizem que o APK está danificado. Nesse caso, desinstale o app primeiro: os saves ficam na pasta "%s Saves" do celular, mas os arquivos do jogo na pasta dele vão junto.)
+1 HD archive is missing or damaged: Import ZIP Again
+	1 arquivo HD está faltando ou danificado: importe o ZIP de novo
+A file could not be written (in use, or blocked by a security program): close the game if it runs, allow the launcher's folders in the antivirus, then Build again.
+	Não foi possível gravar um arquivo (em uso, ou bloqueado por um programa de segurança): feche o jogo se estiver aberto, permita as pastas do launcher no antivírus e Compile de novo.
+A file the link needs is missing (a security program may have removed it, or an earlier build was stopped half-way): Clear Cache, then Build again.
+	Falta um arquivo de que a linkedição precisa (talvez um programa de segurança o tenha removido, ou uma compilação anterior foi interrompida no meio): Limpar cache e Compilar de novo.
+Copy Log
+	Copiar log
+HD archives (%d zones) checked -- not the game's own
+	Arquivos HD (%d zonas) verificados -- não os do próprio jogo
+HD archives (white_img and %d zones) checked -- not the game's own
+	Arquivos HD (white_img e %d zonas) verificados -- não os do próprio jogo
+LB + RB (Hold)
+	LB + RB (segurar)
+Open Log
+	Abrir log
+Options Menu
+	Menu de opções
+Puts the whole log on the clipboard: paste it into a bug report.
+	Copia o log inteiro para a área de transferência: cole-o em um relatório de bug.
+Some functions were not found: the compiled files are from another launcher version or compiler, or are damaged. Clear Cache, then Build again; if it stays, send the whole log (Copy Log) with a bug report.
+	Algumas funções não foram encontradas: os arquivos compilados são de outra versão do launcher ou de outro compilador, ou estão danificados. Limpar cache e Compilar de novo; se continuar, envie o log inteiro (Copiar log) com um relatório de bug.
+The APK signing key of %s is used (copied here): the APK installs over the app that folder's builds signed.
+	A chave de assinatura de APK de %s é usada (copiada para cá): o APK instala por cima do app assinado pelas compilações daquela pasta.
+The compiler (%s) is too old or not the one the launcher expects: Check again on the Home tab offers to install a newer one (LLVM-MinGW), or pick another with Choose clang.
+	O compilador (%s) é antigo demais ou não é o que o launcher espera: Verificar de novo na aba Início oferece instalar um mais novo (LLVM-MinGW), ou escolha outro com Escolher clang.
+The controller buttons that open the in-game options menu: LB + RB must be held a moment (a quick press of both still reaches the game). F1 on the keyboard always opens it.
+	Os botões do controle que abrem o menu de opções do jogo: LB + RB precisam ser segurados por um instante (um toque rápido nos dois continua chegando ao jogo). F1 no teclado sempre o abre.
+The disk is full: free some space on the drive of the data folder and of the output folder, then Build again.
+	O disco está cheio: libere espaço na unidade da pasta de dados e da pasta de saída e Compile de novo.
+The linker (%s, run through Clang) could not be started%s. Is it still there, or did a security program block or remove it? Check again (Home) re-checks it.
+	Não foi possível iniciar o linker (%s, executado pelo Clang)%s. Ele ainda está lá, ou um programa de segurança o bloqueou ou removeu? Verificar de novo (Início) o verifica outra vez.
+The linker ran out of memory: close other programs, then Build again.
+	O linker ficou sem memória: feche outros programas e Compile de novo.
+The linker stopped without a message (exit code %s). %s
+	O linker parou sem mensagem (código de saída %s). %s
+The whole log: %s
+	O log completo: %s
+This launcher's data folder: %s (%v). The HD archives the game should read: %s; the 4K GUI textures: %s.
+	A pasta de dados deste launcher: %s (%v). Os arquivos HD que o jogo deve ler: %s; as texturas de GUI 4K: %s.
+Snapdragon 8cx Gen 3 (Surface Pro 9 5G and alike)
+	Snapdragon 8cx Gen 3 (Surface Pro 9 5G e similares)
+Snapdragon X Elite / Plus (Copilot+ PCs)
+	Snapdragon X Elite / Plus (PCs Copilot+)
+Windows 11 on ARM with Vulkan drivers (Snapdragon PCs): a folder with the game's exe
+	Windows 11 em ARM com drivers Vulkan (PCs Snapdragon): uma pasta com o exe do jogo
+Needs LLVM-MinGW (github.com/mstorsjo/llvm-mingw, the release for this computer): put its bin folder in PATH, then Check again on the Home tab.
+	Precisa do LLVM-MinGW (github.com/mstorsjo/llvm-mingw, a versão para este computador): coloque a pasta bin dele no PATH e use Verificar de novo na aba Início.
+Needs LLVM's linker (ld.lld) beside LLVM-MinGW's Clang: is that LLVM-MinGW whole?
+	Precisa do linker do LLVM (ld.lld) ao lado do Clang do LLVM-MinGW: esse LLVM-MinGW está completo?
+Windows ARM64 needs LLVM-MinGW (its Clang has Windows on ARM's files): installing it
+	Windows ARM64 precisa do LLVM-MinGW (o Clang dele tem os arquivos do Windows em ARM): instalando
+LLVM-MinGW was installed, but its Clang has no Windows on ARM files.
+	O LLVM-MinGW foi instalado, mas o Clang dele não tem os arquivos do Windows em ARM.
+LLVM-MinGW at Build
+	LLVM-MinGW ao compilar
+Windows on ARM needs LLVM-MinGW's Clang: the Build downloads and installs it first (once).
+	O Windows em ARM precisa do Clang do LLVM-MinGW: Compilar o baixa e instala primeiro (uma vez).
+This launcher's APK files for %s are damaged (%s: AndroidManifest.xml is not compiled). Please report it: an APK made from them would not install.
+	Os arquivos APK deste launcher para %s estão danificados (%s: AndroidManifest.xml não está compilado). Por favor, relate isso: um APK feito com eles não seria instalado.

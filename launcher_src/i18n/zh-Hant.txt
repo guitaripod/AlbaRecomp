@@ -2687,3 +2687,109 @@ Saves per Steam Account: each account's Steam Cloud saves go into its own folder
 	依 Steam 帳號分開存檔：每個帳號的 Steam 雲端存檔會放到 %s 中各自的資料夾（steam_<帳號>）
 21:9, 32:9 and 48:9: the 3D drawn across the whole width
 	21:9、32:9 與 48:9：3D 畫面橫跨整個寬度
+The game's folder is not set: press Browse… on the Home tab and choose the game's folder.
+	尚未設定遊戲資料夾：請在首頁分頁按「瀏覽…」並選擇遊戲資料夾。
+The game is not in the folder that is set: press Browse… on the Home tab and choose the game's folder.
+	所設定的資料夾中沒有遊戲：請在首頁分頁按「瀏覽…」並選擇遊戲資料夾。
+Built %s: install it on the iPhone / iPad with a sideloading tool (AltStore, SideStore, Sideloadly); %s says how, and where the game's files go.
+	已建置 %s：請使用側載工具（AltStore、SideStore、Sideloadly）安裝到 iPhone / iPad；%s 說明了方法以及遊戲檔案的存放位置。
+iPhone XS / XR, iPad 8 and later (Default)
+	iPhone XS / XR、iPad 8 及更新機型（預設）
+iPhone 12, iPad Air 4 and later (A14)
+	iPhone 12、iPad Air 4 及更新機型（A14）
+iPad Pro / Air with M1 and later
+	搭載 M1 及更新晶片的 iPad Pro / Air
+iPhone / iPad, iOS 15 or newer: an .ipa to sideload (AltStore, SideStore); needs Apple's iPhoneOS SDK
+	iPhone / iPad，iOS 15 或更新版本：用於側載的 .ipa（AltStore、SideStore）；需要 Apple 的 iPhoneOS SDK
+iOS SDK: %s
+	iOS SDK：%s
+iOS SDK:
+	iOS SDK：
+Found
+	已找到
+1 .dat file in this folder.
+	此資料夾中有 1 個 .dat 檔案。
+%d .dat files in this folder.
+	此資料夾中有 %d 個 .dat 檔案。
+Needs Apple's iPhoneOS SDK (iPhoneOS<version>.sdk: from Xcode on a Mac -- xcrun --sdk iphoneos --show-sdk-path) in %s or beside the launcher.
+	需要 Apple 的 iPhoneOS SDK（iPhoneOS<version>.sdk：來自 Mac 上的 Xcode -- xcrun --sdk iphoneos --show-sdk-path），放在 %s 或啟動器旁邊。
+Cannot copy %s into the app.
+	無法將 %s 複製到 App 中。
+This launcher carries no MoltenVK for iOS (%s).
+	此啟動器未包含 iOS 版 MoltenVK（%s）。
+Cannot sign the app: %s
+	無法簽署 App：%s
+Cannot write %s: %s
+	無法寫入 %s：%s
+Quarter
+	四分之一
+Battle effects cost about a sixteenth of the GPU time, visibly softer; for the weakest GPUs
+	戰鬥特效只需約十六分之一的 GPU 時間，明顯更柔和；適合最弱的 GPU
+%d HD archives are missing or damaged: Import ZIP Again
+	%d 個 HD 檔案遺失或損毀：請重新匯入 ZIP
+%d places in the game's archives for them (the install's and HD Textures')
+	遊戲檔案中對應的位置：%d 處(安裝版與 HD 材質)
+%d places in the game's archives for them (the install's)
+	遊戲檔案中對應的位置：%d 處(安裝版)
+(If %s is already on the device from an APK signed with another key -- another data folder or computer, or RecompLauncher -- Android refuses this one, and some phones only say the APK is damaged. Then uninstall the app first: the saves stay in the "%s Saves" folder on the phone, but the game files in its own folder go with it.)
+	(如果裝置上已有以另一把金鑰簽署的 APK 安裝的 %s(其他資料夾或電腦，或 RecompLauncher)，Android 會拒絕這個 APK，有些手機只會顯示 APK 已損毀。此時請先解除安裝該應用程式：存檔會保留在手機的「%s Saves」資料夾中，但應用程式自身資料夾內的遊戲檔案會一併刪除。)
+1 HD archive is missing or damaged: Import ZIP Again
+	1 個 HD 檔案遺失或損毀：請重新匯入 ZIP
+A file could not be written (in use, or blocked by a security program): close the game if it runs, allow the launcher's folders in the antivirus, then Build again.
+	無法寫入某個檔案(使用中，或被安全軟體封鎖)：若遊戲正在執行請關閉，在防毒軟體中允許啟動器的資料夾，然後重新建置。
+A file the link needs is missing (a security program may have removed it, or an earlier build was stopped half-way): Clear Cache, then Build again.
+	連結所需的某個檔案遺失(可能被安全軟體刪除，或上次建置中途被中斷)：清除快取，然後重新建置。
+Copy Log
+	複製記錄
+HD archives (%d zones) checked -- not the game's own
+	已檢查 HD 檔案(%d 個區域)-- 不是遊戲本身的
+HD archives (white_img and %d zones) checked -- not the game's own
+	已檢查 HD 檔案(white_img 和 %d 個區域)-- 不是遊戲本身的
+LB + RB (Hold)
+	LB + RB(長按)
+Open Log
+	開啟記錄
+Options Menu
+	選項選單
+Puts the whole log on the clipboard: paste it into a bug report.
+	將整份記錄複製到剪貼簿：貼到錯誤回報中。
+Some functions were not found: the compiled files are from another launcher version or compiler, or are damaged. Clear Cache, then Build again; if it stays, send the whole log (Copy Log) with a bug report.
+	找不到某些函式：編譯出的檔案來自其他版本的啟動器或其他編譯器，或已損毀。清除快取，然後重新建置；若問題仍在，請將整份記錄(複製記錄)隨錯誤回報一起傳送。
+The APK signing key of %s is used (copied here): the APK installs over the app that folder's builds signed.
+	使用 %s 的 APK 簽署金鑰(已複製到此處)：APK 可覆蓋安裝由該資料夾的建置所簽署的應用程式。
+The compiler (%s) is too old or not the one the launcher expects: Check again on the Home tab offers to install a newer one (LLVM-MinGW), or pick another with Choose clang.
+	編譯器(%s)太舊，或不是啟動器所需的那個：首頁分頁中的「重新檢查」可安裝較新的版本(LLVM-MinGW)，或用「選擇 clang」選擇其他編譯器。
+The controller buttons that open the in-game options menu: LB + RB must be held a moment (a quick press of both still reaches the game). F1 on the keyboard always opens it.
+	開啟遊戲內選項選單的手把按鍵：LB + RB 需要按住片刻(兩鍵短按仍會照常傳給遊戲)。鍵盤上的 F1 一律可以開啟。
+The disk is full: free some space on the drive of the data folder and of the output folder, then Build again.
+	磁碟已滿：請在資料夾與輸出資料夾所在的磁碟機上釋放空間，然後重新建置。
+The linker (%s, run through Clang) could not be started%s. Is it still there, or did a security program block or remove it? Check again (Home) re-checks it.
+	無法啟動連結器(%s，經由 Clang 執行)%s。它還在嗎？是否被安全軟體封鎖或刪除？首頁上的「重新檢查」會再次檢查它。
+The linker ran out of memory: close other programs, then Build again.
+	連結器記憶體不足：請關閉其他程式，然後重新建置。
+The linker stopped without a message (exit code %s). %s
+	連結器在沒有任何訊息的情況下停止(結束代碼 %s)。%s
+The whole log: %s
+	完整記錄：%s
+This launcher's data folder: %s (%v). The HD archives the game should read: %s; the 4K GUI textures: %s.
+	此啟動器的資料夾：%s(%v)。遊戲應讀取的 HD 檔案：%s；4K GUI 材質：%s。
+Snapdragon 8cx Gen 3 (Surface Pro 9 5G and alike)
+	Snapdragon 8cx Gen 3(Surface Pro 9 5G 等)
+Snapdragon X Elite / Plus (Copilot+ PCs)
+	Snapdragon X Elite / Plus(Copilot+ PC)
+Windows 11 on ARM with Vulkan drivers (Snapdragon PCs): a folder with the game's exe
+	具 Vulkan 驅動程式的 ARM 版 Windows 11(Snapdragon PC)：一個含遊戲 exe 的資料夾
+Needs LLVM-MinGW (github.com/mstorsjo/llvm-mingw, the release for this computer): put its bin folder in PATH, then Check again on the Home tab.
+	需要 LLVM-MinGW(github.com/mstorsjo/llvm-mingw，適用於本電腦的版本)：將其 bin 資料夾加入 PATH，然後在首頁分頁中按「重新檢查」。
+Needs LLVM's linker (ld.lld) beside LLVM-MinGW's Clang: is that LLVM-MinGW whole?
+	需要在 LLVM-MinGW 的 Clang 旁有 LLVM 連結器(ld.lld)：這個 LLVM-MinGW 完整嗎？
+Windows ARM64 needs LLVM-MinGW (its Clang has Windows on ARM's files): installing it
+	Windows ARM64 需要 LLVM-MinGW(其 Clang 附有 ARM 版 Windows 的檔案)：正在安裝
+LLVM-MinGW was installed, but its Clang has no Windows on ARM files.
+	LLVM-MinGW 已安裝，但其 Clang 沒有 ARM 版 Windows 的檔案。
+LLVM-MinGW at Build
+	建置時安裝 LLVM-MinGW
+Windows on ARM needs LLVM-MinGW's Clang: the Build downloads and installs it first (once).
+	ARM 版 Windows 需要 LLVM-MinGW 的 Clang：建置時會先下載並安裝它(僅一次)。
+This launcher's APK files for %s are damaged (%s: AndroidManifest.xml is not compiled). Please report it: an APK made from them would not install.
+	此啟動器用於 %s 的 APK 檔案已損壞(%s：AndroidManifest.xml 未編譯)。請回報此問題：用它們製作的 APK 無法安裝。

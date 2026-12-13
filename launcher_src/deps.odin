@@ -190,6 +190,8 @@ when ODIN_OS == .Windows {
 }
 // a cross build's (cross.odin: Linux targets): FFmpeg's OpenSSL, and the game's own
 @(rodata) CROSS_LINUX_SYS_LIBS := []string{"-l:libssl.so.3", "-l:libcrypto.so.3", "-pthread", "-lm", "-ldl"}
+// (Windows on ARM: x64 Windows' LINK_LIBS -- the fixed image base, no ASLR -- a GUI program; no FFmpeg)
+@(rodata) CROSS_WINDOWS_SYS_LIBS := []string{"-static", "-Wl,--image-base,0x200000000", "-Wl,--disable-dynamicbase", "-Wl,--disable-high-entropy-va", "-pthread", "-ldxguid", "-lole32", "-loleaut32", "-luuid", "-luser32", "-lgdi32", "-lwinmm", "-limm32", "-lshell32", "-lsetupapi", "-lversion", "-lws2_32", "-lbcrypt", "-lm", "-Wl,--subsystem,windows"}
 @(rodata) CROSS_ANDROID_SYS_LIBS := []string{"-landroid", "-llog", "-laaudio", "-lmediandk", "-lm", "-ldl", "-lc"}
 arch_flags :: proc() -> []string {return ARCH_FLAGS}
 link_libs :: proc() -> []string {return LINK_LIBS}
