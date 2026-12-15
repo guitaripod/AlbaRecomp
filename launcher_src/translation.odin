@@ -341,12 +341,12 @@ tl_draw_row :: proc(g: ^Gui, w: ^platform.Window, ctrl, note: ui.Rect, active: b
 	sel := 0
 	for p, k in packs {append(&names, p.name); if p.folder == settings.translation {sel = k + 1}}
 	if n, ch := dropdown(g, "translation", ctrl, names[:], sel, active = active); ch {settings.translation = n == 0 ? "" : strings.clone(packs[n - 1].folder); changed = true}
-	bw := px(g, 116)
+	bw := clamp(max(text_w(g.font, tr("Import ZIP…")), text_w(g.font, tr("Export Text…"))) + px(g, 22), px(g, 116), max(px(g, 116), note.w / 3)) // (as wide as the longer text: translations -- 12-14)
 	if button(g, {note.x, note.y + (note.h - px(g, 28)) / 2, bw, px(g, 28)}, "Import ZIP…", active) {browse_for_hd_zip(w)}
 	if button(g, {note.x + bw + px(g, 8), note.y + (note.h - px(g, 28)) / 2, bw, px(g, 28)}, "Export Text…", active) {browse_for_export(w)}
 	nx := note.x + 2 * bw + px(g, 20)
 	tip := "A pack of translated text (menus, subtitles, all of it): Export Text… writes the game's to start one"
 	if sel > 0 {p := packs[sel - 1]; tip = fmt.tprintf("Replaces the %s text%s%s", p.base, p.author != "" ? ", by " : "", p.author)}
-	note_text(g, tip, {nx, note.y, note.x + note.w - nx, note.h}, DIM)
+	if note.x + note.w - nx >= px(g, 150) {note_text(g, tip, {nx, note.y, note.x + note.w - nx, note.h}, DIM)} else {tooltip_zone(g, "tl_tip", {note.x, note.y, 2 * bw + px(g, 8), note.h}, tip)} // (no room left beside the buttons: the note as their tooltip)
 	return
 }

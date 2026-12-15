@@ -321,6 +321,7 @@ cross_write_appimage :: proc(t: ^Task, x: ^Cross_Target, dir, exe: string) -> bo
 }
 
 // ---------------------------------------------------------------------------------------------- the tab
+cross_rows: int // (the Cross-Compile card's rows as drawn last frame: its height)
 draw_cross :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	running := sync.atomic_load(&task.running)
 	active := !running
@@ -340,18 +341,21 @@ draw_cross :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	_, rest = ui.cut_top(rest, px(g, 8))
 
 	row_h := px(g, 46)
-	nrows := x.android || x.ios ? 6 : 5
+	nrows := cross_rows > 0 ? cross_rows : 6 // (the rows drawn last frame -- 12-14: was a count by hand; the first frame room for six)
 	oc, after := ui.cut_top(rest, nrows * row_h + px(g, 16) + px(g, 38))
 	card(g, oc)
 	oi := ui.inset_xy(oc, px(g, 20), px(g, 8))
 	section_head(g, oi.x, oi.y + px(g, 4), oi.w, "Cross-Compile Settings")
 	_, oi = ui.cut_top(oi, px(g, 38))
-	label_w, ctrl_w := px(g, 230), px(g, 270)
+	label_w := clamp(cross_label_need + px(g, 16), px(g, 230), max(px(g, 230), r.w * 2 / 5)) // (the widest label drawn last frame, 12-14: long translations were cut with "…")
+	ctrl_w := px(g, 270)
+	label_seen = 0
 	row := 0
 	changed := false
 	next :: proc(g: ^Gui, oi: ui.Rect, row: ^int, row_h, label_w, ctrl_w: int, name: string) -> (ctrl, note: ui.Rect) {
 		y := oi.y + row^ * row_h
 		if row^ > 0 {separator(g, {oi.x, y, oi.w, 1})}
+		label_seen = max(label_seen, text_w(g.font, tr(name)))
 		label(g, g.font, name, {oi.x, y, label_w, row_h}, TEXT)
 		ctrl = {oi.x + label_w, y + (row_h - px(g, 32)) / 2, ctrl_w, px(g, 32)}
 		note = {ctrl.x + ctrl_w + px(g, 16), y, oi.w - label_w - ctrl_w - px(g, 16), row_h}
@@ -429,6 +433,8 @@ draw_cross :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		label(g, g.font, have ? "Built" : "Not built yet", ctrl, have ? GOOD : DIM)
 		label(g, g.small, out, note, DIM)
 	}
+	cross_rows = row
+	cross_label_need = label_seen
 	if changed {save_settings()}
 
 	// the button, and what is running
@@ -448,3 +454,5 @@ draw_cross :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	_, after = ui.cut_top(after, px(g, 10))
 	draw_task(g, w, after, running)
 }
+
+cross_label_need: int // (the widest row label drawn last frame: the label column)

@@ -390,6 +390,14 @@ cfg_import :: proc() {
 		if v == "last" {settings.display = 5} else if n, nok := strconv.parse_int(v); nok && n >= 0 && n <= 4 {settings.display = n}
 	}
 	if v, ok := kv["XRC_MOUSE_CONFINE"]; ok {settings.mouse_confine = flag(v)}
+	// (12-14: the keys RecompLauncher's game page has since -- WhiteRecomp #72: no Boosters there)
+	if v, ok := kv["XRC_BOOST"]; ok {settings.boost = flag(v)}
+	if v, ok := kv["XRC_MENU_COMBO"]; ok {s := strings.trim_space(v); if s == "lbrbhold" || s == "lbrb" {settings.menu_combo = 1} else if s == "startselect" {settings.menu_combo = 0}}
+	if v, ok := kv["XRC_LANGUAGE"]; ok && recomplauncher() {
+		if _, tl := tl_chosen(settings); !tl {ids := SUBTITLE_IDS; s := strings.trim_space(v); for id, i in ids {if s == id && subtitle_for_game(i) == id {settings.subs = i}}} // (one this game offers; a translation pack's base language: not the menu's)
+	}
+	if v, ok := kv["XRC_VOICE"]; ok {s := strings.trim_space(v); if s == "japanese" || s == "english" {settings.voice_jp = s == "japanese"}}
+	if v, ok := kv["XRC_FORCE_BUTTONS"]; ok {s := strings.trim_space(v); for id, i in FORCE_BUTTON_IDS {if s == id {settings.force_buttons = i}}}
 	if v, ok := kv["XRC_STRETCH"]; ok {settings.stretch = flag(v)}
 	if v, ok := kv["XRC_MINIMAP_CIRCLE"]; ok {settings.minimap_circle = strings.trim_space(v) == "1"}
 	if v, ok := kv["XRC_UW_HUD"]; ok {settings.hud_adjusted = flag(v)}

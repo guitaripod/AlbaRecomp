@@ -608,6 +608,29 @@
    }
   },
   {
+   "id": "minimap",
+   "label": "Minimap Shape",
+   "group": "Display",
+   "help": "Default is the game's own shape.",
+   "choices": [
+    {
+     "label": "Default",
+     "set": {
+      "XRC_MINIMAP_CIRCLE": "0"
+     }
+    },
+    {
+     "label": "Circle",
+     "set": {
+      "XRC_MINIMAP_CIRCLE": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_MINIMAP_CIRCLE": "0"
+   }
+  },
+  {
    "id": "hdr",
    "label": "HDR",
    "group": "Display",
@@ -885,6 +908,88 @@
    }
   },
   {
+   "id": "voice",
+   "label": "Voice",
+   "group": "Language",
+   "help": "The spoken language, cutscenes included. The Asian edition chooses its voices itself.",
+   "choices": [
+    {
+     "label": "English",
+     "set": {
+      "XRC_VOICE": "english"
+     }
+    },
+    {
+     "label": "Japanese",
+     "set": {
+      "XRC_VOICE": "japanese"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_VOICE": "english"
+   }
+  },
+  {
+   "id": "subs",
+   "label": "Subtitles & UI",
+   "group": "Language",
+   "help": "The language of subtitles, menus and all other text. The Asian edition: English, Japanese, Korean or Traditional Chinese (another is English).",
+   "choices": [
+    {
+     "label": "English",
+     "set": {
+      "XRC_LANGUAGE": "english"
+     }
+    },
+    {
+     "label": "Japanese",
+     "set": {
+      "XRC_LANGUAGE": "japanese"
+     }
+    },
+    {
+     "label": "French",
+     "set": {
+      "XRC_LANGUAGE": "french"
+     }
+    },
+    {
+     "label": "German",
+     "set": {
+      "XRC_LANGUAGE": "german"
+     }
+    },
+    {
+     "label": "Italian",
+     "set": {
+      "XRC_LANGUAGE": "italian"
+     }
+    },
+    {
+     "label": "Spanish",
+     "set": {
+      "XRC_LANGUAGE": "spanish"
+     }
+    },
+    {
+     "label": "Korean",
+     "set": {
+      "XRC_LANGUAGE": "koreana"
+     }
+    },
+    {
+     "label": "Traditional Chinese",
+     "set": {
+      "XRC_LANGUAGE": "tchinese"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_LANGUAGE": "english"
+   }
+  },
+  {
    "id": "sound",
    "label": "Sound",
    "group": "Audio & Controls",
@@ -968,6 +1073,29 @@
    }
   },
   {
+   "id": "mouse_confine",
+   "label": "Keep Mouse in Window",
+   "group": "Audio & Controls",
+   "help": "The pointer stays inside the game's window.",
+   "choices": [
+    {
+     "label": "Off",
+     "set": {
+      "XRC_MOUSE_CONFINE": "0"
+     }
+    },
+    {
+     "label": "On",
+     "set": {
+      "XRC_MOUSE_CONFINE": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_MOUSE_CONFINE": "0"
+   }
+  },
+  {
    "id": "vibration",
    "label": "Vibration",
    "group": "Audio & Controls",
@@ -988,6 +1116,81 @@
    ],
    "defaults": {
     "XRC_VIBRATION": "1"
+   }
+  },
+  {
+   "id": "menu_combo",
+   "label": "Options Menu Buttons",
+   "group": "Audio & Controls",
+   "help": "The controller buttons that open the in-game options menu (F1 on the keyboard).",
+   "choices": [
+    {
+     "label": "Start + Select",
+     "set": {
+      "XRC_MENU_COMBO": "startselect"
+     }
+    },
+    {
+     "label": "LB + RB (Hold)",
+     "set": {
+      "XRC_MENU_COMBO": "lbrbhold"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_MENU_COMBO": "startselect"
+   }
+  },
+  {
+   "id": "force_buttons",
+   "label": "Force Console Buttons",
+   "group": "Audio & Controls",
+   "help": "Auto shows the buttons of the controller in use. PlayStation and Xbox icons need the icons imported in AlbaRecomp's own launcher (without them: the game's own).",
+   "choices": [
+    {
+     "label": "Auto",
+     "set": {
+      "XRC_FORCE_BUTTONS": "auto"
+     }
+    },
+    {
+     "label": "Keyboard",
+     "set": {
+      "XRC_FORCE_BUTTONS": "keyboard"
+     }
+    },
+    {
+     "label": "Generic Buttons",
+     "set": {
+      "XRC_FORCE_BUTTONS": "generic"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_FORCE_BUTTONS": "auto"
+   }
+  },
+  {
+   "id": "boost",
+   "label": "Boosters",
+   "group": "Gameplay",
+   "help": "Cheats for a faster game, each turned on and off in the game's F1 menu (BOOSTERS) or with F1-F4, F8: game speed, max stats, gil and CP, one-hit kills and more.",
+   "choices": [
+    {
+     "label": "Off",
+     "set": {
+      "XRC_BOOST": "0"
+     }
+    },
+    {
+     "label": "On",
+     "set": {
+      "XRC_BOOST": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_BOOST": "0"
    }
   },
   {

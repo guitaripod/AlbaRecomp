@@ -39,6 +39,7 @@ PAD_ROWS :: [16]int{0, 1, 2, 3, 4, 5, 14, 15, 6, 7, 8, 9, 10, 11, 12, 13}
 
 input_ctx: ^input.Context(Signal) // (main.odin's: the keys pressed, for Remap a Key…)
 im_scroll: int
+im_h: int // (the rows' height as drawn last frame: the card's height and scroll range -- 0: not drawn yet)
 im_drag: bool
 im_grab: int
 im_capture: int // (Remap a Key…: 0 not listening, 1 the key to change, 2 the key it is to act as)
@@ -163,8 +164,8 @@ draw_input_map :: proc(g: ^Gui, r: ui.Rect) {
 	row_h := px(g, 46)
 	remapped := make([dynamic]int, context.temp_allocator) // (the keys acting as another)
 	for p in 1 ..< 256 {if key_game(settings, p) != p {append(&remapped, p)}}
-	nrows := 8 + 1 + 1 + len(remapped) + 2 // (the controller: 8 rows of two, Reset, the options menu's shortcut; the keyboard: a row a remapped key, Remap a Key…, Reset)
-	total := px(g, 4) + 2 * px(g, 34) + px(g, 18) + nrows * row_h + px(g, 16)
+	// (the rows' height as drawn last frame, as the Features & Mods tab: no count kept by hand -- the first frame the whole tab)
+	total := im_h > 0 ? im_h + px(g, 16) : rest.h + 1
 	oc := rest
 	if total <= rest.h {oc, _ = ui.cut_top(rest, total)}
 	card(g, oc)
@@ -235,7 +236,7 @@ draw_input_map :: proc(g: ^Gui, r: ui.Rect) {
 		}
 		y := oi.y + row
 		separator(g, {oi.x, y, oi.w, 1})
-		bw := px(g, 170)
+		bw := max(px(g, 170), text_w(g.font, tr("Reset Controller")) + px(g, 22))
 		if button(g, {oi.x, y + (row_h - px(g, 32)) / 2, bw, px(g, 32)}, "Reset Controller", active && pad_map_text(settings) != "") {settings.pad_map = {}; changed = true}
 		note_text(g, "The game's prompts keep showing its own buttons. Two inputs never share a button: picking one that's taken swaps them.", {oi.x + bw + px(g, 16), y, oi.w - bw - px(g, 16), row_h}, DIM)
 		row += row_h
@@ -261,14 +262,14 @@ draw_input_map :: proc(g: ^Gui, r: ui.Rect) {
 			label(g, g.bold, sc_name(p), {oi.x, y, cw, row_h}, TEXT, raw = true)
 			label(g, g.font, "acts as", {oi.x + cw, y, px(g, 90), row_h}, DIM)
 			label(g, g.bold, sc_name(key_game(settings, p)), {oi.x + cw + px(g, 90), y, cw, row_h}, TEXT, raw = true)
-			bw := px(g, 100)
+			bw := max(px(g, 100), text_w(g.font, tr("Undo")) + px(g, 22))
 			if button(g, {oi.x + oi.w - bw, y + (row_h - px(g, 32)) / 2, bw, px(g, 32)}, "Undo", active) {undo = p}
 			row += row_h
 		}
 		if undo > 0 {key_assign(undo, undo); changed = true}
 		y := oi.y + row
 		if len(remapped) > 0 {separator(g, {oi.x, y, oi.w, 1})}
-		bw := px(g, 170)
+		bw := max(px(g, 170), max(text_w(g.font, tr("Remap a Key…")), text_w(g.font, tr("Cancel"))) + px(g, 22))
 		btn := ui.Rect{oi.x, y + (row_h - px(g, 32)) / 2, bw, px(g, 32)}
 		note := ui.Rect{oi.x + bw + px(g, 16), y, oi.w - bw - px(g, 16), row_h}
 		if im_capture == 0 {
@@ -295,6 +296,7 @@ draw_input_map :: proc(g: ^Gui, r: ui.Rect) {
 		note_text(g, "The game's prompts keep showing its own keys. The Boosters' F-keys, F11 (fullscreen) and F12 stay where they are.", {oi.x + bw + px(g, 16), y, oi.w - bw - px(g, 16), row_h}, DIM)
 		row += row_h
 	}
+	im_h = row
 	if changed {
 		save_settings()
 		gdir := game_out_dir()

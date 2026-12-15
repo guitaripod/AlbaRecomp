@@ -278,6 +278,28 @@ probe_compiler :: proc(t: ^Task, cc: string) -> (ok: bool, why: string) {
 	return true, ""
 }
 
+// Before a Build: the compiler the last check found, if it is still there -- otherwise looked for again (12-14: an earlier
+// Clear Cache deleted the launcher's own LLVM-MinGW, a security program can remove it: the Home tab still showed it, and
+// every file failed with "could not be started")
+compiler_still_there :: proc(t: ^Task, cc: string) -> string {
+	if cc != "" && (file_exists(cc) || file_exists(strings.concatenate({cc, ".exe"}, context.temp_allocator))) {return cc}
+	if cc != "" {logf(t, "The compiler found before (%s) is no longer there: looking again.", cc)}
+	dep_set(.Compiler, check_compiler(t))
+	choose_compiler()
+	when ODIN_OS == .Windows {
+		// (the one gone was the launcher's own LLVM-MinGW -- its data folder emptied, by Clear Cache before 12-14 or by
+		// hand -- and nothing else can build: unpacked again, as Install it for me does. WhiteRecomp #70: "could not be
+		// started" with the Requirements still green)
+		if dep_get(.Compiler).path == "" && cc != "" && strings.has_prefix(strings.to_lower(cc, context.temp_allocator), strings.to_lower(llvm_mingw_dir(), context.temp_allocator)) {
+			log_line(t, "Downloading LLVM-MinGW again (the launcher's own compiler, which was deleted).")
+			if why := llvm_mingw_install(t); why != "" {log_line(t, tr(why))}
+			dep_set(.Compiler, check_compiler(t))
+			choose_compiler()
+		}
+	}
+	return dep_get(.Compiler).path
+}
+
 @(private = "file")
 check_compiler :: proc(t: ^Task) -> Dep {
 	d := Dep{name = "C compiler", purpose = "builds the game from the bundled sources"}

@@ -2821,3 +2821,7 @@ Windows on ARM needs LLVM-MinGW's Clang: the Build downloads and installs it fir
 	ARM 版 Windows 需要 LLVM-MinGW 的 Clang：构建时会先下载并安装它(仅一次)。
 This launcher's APK files for %s are damaged (%s: AndroidManifest.xml is not compiled). Please report it: an APK made from them would not install.
 	此启动器用于 %s 的 APK 文件已损坏(%s：AndroidManifest.xml 未编译)。请报告此问题：用它们制作的 APK 无法安装。
+The compiler found before (%s) is no longer there: looking again.
+	之前找到的编译器(%s)已不存在:正在重新查找。
+Downloading LLVM-MinGW again (the launcher's own compiler, which was deleted).
+	正在重新下载 LLVM-MinGW(启动器自带的编译器,已被删除)。

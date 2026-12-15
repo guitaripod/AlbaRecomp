@@ -241,6 +241,7 @@ paragraph :: proc(g: ^Gui, f: ^ren.Font, s: string, r: ui.Rect, c: ren.Color, ga
 		ren.draw_text(g.dl, f, l, {r.x, y}, c)
 		y += f.line_height + gap
 	}
+	if dlg_open {dlg_bottom = max(dlg_bottom, y)} // (a dialog's wrapped text: how low it reaches -- main.odin dialog_box; labels are one line, cut to fit)
 	return y - r.y
 }
 
@@ -265,7 +266,11 @@ button :: proc(g: ^Gui, r: ui.Rect, text: string, enabled := true, primary := fa
 		if hot && g.down {tc = DIM}
 	}
 	ink_plain += 1
-	label(g, f, text, ui.inset_xy(r, px(g, 10), 0), tc, center = true)
+	inner := ui.inset_xy(r, px(g, 10), 0)
+	// (a text longer than the button -- a translation, a narrow window: the small font before it is cut with "…" -- 12-14)
+	bf := f
+	if g.small != nil && f != g.small && text_w(f, tr(text)) > inner.w {bf = g.small; if text_w(bf, tr(text)) > inner.w {inner = ui.inset_xy(r, px(g, 4), 0)}}
+	label(g, bf, text, inner, tc, center = true)
 	ink_plain -= 1
 	return hot && g.clicked
 }
@@ -513,4 +518,36 @@ section_head :: proc(g: ^Gui, x, y, w: int, name: string, note := "") {
 		label(g, g.font, note, {x + w - nw, y, nw, px(g, 26)}, DIM)
 	}
 	separator(g, {x, y + px(g, 30), w, 2})
+}
+
+// A row's buttons side by side, each as wide as its translated text wants (the first one takes what is left), in the
+// row's control column -- and when the texts want more than that (a longer language), the start of its note too (the
+// note shrunk to what is left, never under 120). (2026-12-14: the widths were fixed numbers -- German cut "ZIP
+// importieren…" to "ZIP imp…")
+button_strip :: proc(g: ^Gui, ctrl: ui.Rect, note: ^ui.Rect, labels: []string) -> (rs: [4]ui.Rect) {
+	n := min(len(labels), len(rs))
+	if n == 0 {return}
+	gap := px(g, 8)
+	need: [4]int
+	total := gap * (n - 1)
+	for i in 0 ..< n {
+		need[i] = text_w(g.font, tr(labels[i])) + px(g, 22)
+		total += need[i]
+	}
+	w := ctrl.w
+	if total > w && note != nil {
+		extra := min(total - w, max(0, note.w - px(g, 120)))
+		w += extra
+		note.x += extra
+		note.w -= extra
+	}
+	x := ctrl.x + w
+	for i := n - 1; i >= 1; i -= 1 {
+		bw := min(need[i], max(1, (w - gap * (n - 1)) / n * 2)) // (never more than twice an even share: the first keeps room)
+		x -= bw
+		rs[i] = {x, ctrl.y, bw, ctrl.h}
+		x -= gap
+	}
+	rs[0] = {ctrl.x, ctrl.y, max(1, x - ctrl.x), ctrl.h}
+	return
 }

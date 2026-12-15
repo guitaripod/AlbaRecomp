@@ -870,7 +870,7 @@ draw_task :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, running: bool) {
 	draw_icon(g, "activity", {head.x, head.y + (head.h - hisz) / 2, hisz, hisz}, running || task.name == "" ? ACCENT : tc)
 	label(g, g.bold, fmt.tprintf("%s%s", name, state), {head.x + hisz + px(g, 10), head.y, head.w - hisz - px(g, 10), head.h}, tc)
 	if !running && task.failed && task.log_file != "" { 	// (the whole log: task_save_log)
-		bw := px(g, 104)
+		bw := max(px(g, 104), max(text_w(g.font, tr("Open Log")), text_w(g.font, tr("Copy Log"))) + px(g, 22))
 		ob := ui.Rect{head.x + head.w - bw, head.y - px(g, 3), bw, head.h + px(g, 4)}
 		cb := ui.Rect{ob.x - bw - px(g, 8), ob.y, bw, ob.h}
 		if button(g, ob, "Open Log") {open_url(task.log_file)}
@@ -930,6 +930,8 @@ MOVIE_FILES_TIP :: "FINAL FANTASY XIII-2's cutscenes are Bink 2 videos (in the m
 // the options' scroll position (pixels from the top) and its scroll bar's drag
 opt_scroll: [2]int // (per tab: [0] Game Options, [1] Build Options)
 opt_content_h: [2]int
+opt_label_need: [2]int // (the widest row label drawn last frame, each tab: the label column -- 12-14, long translations were cut with "…")
+opt_label_seen: int
 opt_after_head: bool // (no line over the row right under a heading)
 opt_drag: bool
 opt_grab: int
@@ -978,7 +980,8 @@ draw_options :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, build: bool) {
 	ren.push_clip(g.dl, {view.x - px(g, 6), view.y, oi.w + px(g, 12), view.h})
 	defer ren.pop_clip(g.dl)
 	oi.y -= opt_scroll[k]
-	label_w := px(g, 230)
+	label_w := clamp(opt_label_need[k] + px(g, 16), px(g, 230), max(px(g, 230), oi.w * 2 / 5)) // (the widest label: at least 230, at most two fifths of the card)
+	opt_label_seen = 0
 	ctrl_w := px(g, 270)
 	changed := false
 	game_changed := false // (an option of the game's .cfg: rewritten at once, no Build needed)
@@ -996,6 +999,7 @@ draw_options :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, build: bool) {
 		whole = {oi.x, y, oi.w, row_h}
 		if !opt_after_head {separator(g, {oi.x + indent, y, oi.w - indent, 1})}
 		opt_after_head = false
+		opt_label_seen = max(opt_label_seen, indent + text_w(g.font, tr(name)))
 		label(g, g.font, name, {oi.x + indent, y, label_w - indent, row_h}, indent > 0 ? DIM : TEXT)
 		ctrl = {oi.x + label_w, y + (row_h - px(g, 32)) / 2, ctrl_w, px(g, 32)}
 		note = {ctrl.x + ctrl_w + px(g, 16), y, oi.w - label_w - ctrl_w - px(g, 16), row_h}
@@ -1010,9 +1014,9 @@ draw_options :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, build: bool) {
 		{
 			whole, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Original Game's Saves:")
 			playing := sync.atomic_load(&game_running)
-			half := (ctrl.w - px(g, 8)) / 2
-			if button(g, {ctrl.x, ctrl.y, half, ctrl.h}, "Scan Saves", active) {task_start("Scan Saves", saves_scan_task)}
-			if button(g, {ctrl.x + half + px(g, 8), ctrl.y, ctrl.w - half - px(g, 8), ctrl.h}, "Import Saves", active && !playing) {task_start("Import Saves", saves_import_task)}
+			bs := button_strip(g, ctrl, &note, []string{"Scan Saves", "Import Saves"})
+			if button(g, bs[0], "Scan Saves", active) {task_start("Scan Saves", saves_scan_task)}
+			if button(g, bs[1], "Import Saves", active && !playing) {task_start("Import Saves", saves_import_task)}
 			note_text(g, saves_scan_note(), note, DIM)
 			tooltip_zone(g, "saves_import", whole, playing ? "Close the game first: it uses its save folder." : "Scan Saves counts the saves of the original game: Steam Cloud's and those in its own save folder. Import Saves copies them into this game's save folder; the originals are not changed. A save already here with the same name and contents is skipped; a newer one replaces this game's (kept first in a backup folder).")
 		}
@@ -1540,6 +1544,7 @@ draw_options :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, build: bool) {
 		}
 	}
 	opt_content_h[k] = row + px(g, 12)
+	opt_label_need[k] = opt_label_seen
 	if changed {save_settings()}
 	if game_changed {
 		gdir := game_out_dir()
@@ -1573,16 +1578,35 @@ note_text :: proc(g: ^Gui, s: string, r: ui.Rect, c: ren.Color) {
 }
 
 // ---------------------------------------------------------------------------------------------- dialogs
-dialog_box :: proc(g: ^Gui, w, h: int) -> ui.Rect {
+// A dialog's size: the one asked, taller when its contents took more last frame (a longer translation, a narrow window:
+// dlg_need, by the procedure drawing it -- how low its paragraphs reached before dialog_buttons), and never
+// past the window (12-14: they were fixed sizes, and German text ran into the buttons)
+dlg_need: map[string]int
+dlg_key: string
+dlg_top, dlg_bottom: int
+dlg_open: bool // (from dialog_box to dialog_buttons: paragraph notes how low it draws -- widgets.odin)
+dialog_box :: proc(g: ^Gui, w, h: int, loc := #caller_location) -> ui.Rect {
 	ren.draw_rect(g.dl, g.screen, ren.Color{0, 0, 0, 77})
-	box := ui.center(g.screen, w, h)
+	margin := px(g, 12)
+	box := ui.center(g.screen, max(1, min(w, g.screen.w - 2 * margin)), max(1, min(max(h, dlg_need[loc.procedure]), g.screen.h - 2 * margin)))
+	dlg_key, dlg_top, dlg_bottom, dlg_open = loc.procedure, box.y, 0, true
 	for k in 1 ..= 6 {fill_round(g, ui.translate(ui.outset(box, k), 0, k), px(g, 8) + k, ren.Color{0, 0, 0, 6})}
 	glass_box(g, box, px(g, 8), 0.86, ren.Color{255, 255, 255, 255}) // (milkier: a dialog's text sits over the dimmed window)
 	return box
 }
 
+// a dialog's contents reach y (what is not a paragraph: drawn text, links)
+dialog_mark :: proc(y: int) {if dlg_open {dlg_bottom = max(dlg_bottom, y)}}
+
 // the dialog's button row: a light grey strip at its bottom
 dialog_buttons :: proc(g: ^Gui, box: ui.Rect) -> ui.Rect {
+	if dlg_open {
+		dlg_open = false
+		if dlg_bottom > dlg_top {
+			n := dlg_bottom - dlg_top + px(g, 80) + px(g, 12) // (the contents, a gap, the button strip)
+			if dlg_need[dlg_key] != n {dlg_need[dlg_key] = n}
+		}
+	}
 	strip := ui.Rect{box.x + 1, box.y + box.h - px(g, 80), box.w - 2, px(g, 80) - px(g, 8)}
 	if glass_shader == 0 { // (glass dialogs: only the line above the buttons)
 		ren.draw_rect(g.dl, strip, WIN_BG)
@@ -1662,12 +1686,13 @@ draw_no_compiler :: proc(g: ^Gui, w: ^platform.Window) {
 		lw := link(g, x, y, "Clang", "https://clang.llvm.org/get_started.html")
 		ren.draw_text(g.dl, g.small, tr("  e.g. sudo apt install clang  /  sudo dnf install clang"), {x + lw, y + px(g, 2)}, DIM); y += lh
 	}
-	btns := dialog_buttons(g, box)
 	d := dep_get(.Compiler)
 	if d.note != "" && d.note != "none found" { // (what was tried, and why each was not taken)
 		y += px(g, 6)
-		paragraph(g, g.small, fmt.tprintf("Tried: %s", d.note), {in_.x, y, in_.w, 0}, DIM, px(g, 2))
+		paragraph(g, g.small, trf("Tried: %s", tr(d.note)), {in_.x, y, in_.w, 0}, DIM, px(g, 2))
 	}
+	dialog_mark(y + px(g, 4)) // (the links above: drawn text, not paragraphs)
+	btns := dialog_buttons(g, box)
 	running := sync.atomic_load(&task.running)
 	cols := (d.install != nil ? 3 : 2) + (ODIN_OS != .Linux ? 1 : 0)
 	i := 0
@@ -1735,6 +1760,7 @@ draw_install_failed :: proc(g: ^Gui, w: ^platform.Window) {
 		y += g.small.line_height + px(g, 4)
 		link(g, in_.x + px(g, 8), y, logp, logp, g.small)
 	}
+	dialog_mark(y + g.small.line_height + px(g, 4)) // (the links: drawn text, not paragraphs)
 	btns := dialog_buttons(g, box)
 	running := sync.atomic_load(&task.running)
 	cols := f.kind == .Compiler && ODIN_OS != .Linux ? 4 : 3

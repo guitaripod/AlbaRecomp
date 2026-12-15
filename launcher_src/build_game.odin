@@ -75,6 +75,7 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 		return
 	}
 	cc := x != nil ? spec.cc : dep_get(.Compiler).path
+	if x == nil {cc = compiler_still_there(t, cc)}
 	if cc == "" {
 		log_line(t, "No C compiler that can build the game: install one first.")
 		t.failed = true
@@ -578,7 +579,9 @@ cfg_text :: proc() -> string {
 // language.txt only when it is one of its languages. Everything else in the data folder goes: unpacked sources,
 // objects, tools, the HD import, Wine, a player's own ffmpeg/ ... -- and beside the launcher, the files the launcher and
 // the game write there (clear_beside): never anything else of that folder (it is often Downloads, or the player's own).
-DATA_KEEP :: [?]string{"cdrive", "android_key.bin", "android_cert.der", "mod_src", BB_DIR} // (mod_src: the Mega Patch's DLC, imported from the player's ZIP; BB_DIR: the button icons cut from the player's 7z)
+// (12-14: llvm-mingw is the compiler Install it for me put there -- deleting it left the compiler check green and every
+// file "could not be started"; translations: the player's imported packs; ios_sdk: the SDK the player put there)
+DATA_KEEP :: [?]string{"cdrive", "llvm-mingw", "translations", "ios_sdk", "android_key.bin", "android_cert.der", "mod_src", BB_DIR} // (mod_src: the Mega Patch's DLC, imported from the player's ZIP; BB_DIR: the button icons cut from the player's 7z)
 
 wipe_settings_ok: bool
 wipe_data_dir :: proc(t: ^Task) -> bool {

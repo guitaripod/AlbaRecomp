@@ -84,16 +84,15 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	label(g, g.font, running ? "These can be changed once the current task has finished." : "These apply the next time the game starts; no Build needed.", head, DIM)
 	_, rest = ui.cut_top(rest, px(g, 8))
 	row_h := px(g, 50)
-	label_w, ctrl_w := px(g, 230), px(g, 270)
+	label_w := clamp(feat_label_need + px(g, 16), px(g, 230), max(px(g, 230), r.w * 2 / 5)) // (the widest label drawn last frame, 12-14: long translations were cut with "…")
+	ctrl_w := px(g, 270)
+	label_seen = 0
 	boost_keys := boost_key_list()
-	nrows := 2 + 4 + len(settings.save_dirs) + 1 + 4 + 3 + (settings.boost ? 1 + len(boost_keys) : 1) // (Boosters: the switch, and with it on the keys; Language: 2; Cutscenes: 4; Save Folders: one a folder, and Add Folder…; HD Textures: 4; Button Icons: 3)
-	nsect := 6
-	when ALBA {nrows = 2 + 3 + 5 + 3 + (settings.boost ? 1 + len(boost_keys) : 1); nsect = 5} // (XIII-2: HD Textures -- the 4K GUI and the switch -- and Boosters: alba.odin)
 	// the card as tall as its rows; taller than the tab, it fills the tab and scrolls (the wheel over it, or its scroll
 	// bar), as the Options tab does
 	// (measured: the height the rows took last frame -- a count kept by hand fell behind the sections added since; the count
 	// only for the first frame)
-	total := feat_h > 0 ? feat_h + px(g, 16) : px(g, 4) + nsect * px(g, 34) + (nsect - 1) * px(g, 18) + nrows * row_h + px(g, 16)
+	total := feat_h > 0 ? feat_h + px(g, 16) : rest.h + 1 // (the first frame: the whole tab, scrolling -- the next has the rows measured; the window redraws every frame)
 	oc := rest
 	if total <= rest.h {oc, _ = ui.cut_top(rest, total)}
 	card(g, oc)
@@ -145,6 +144,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		y := oi.y + row^
 		if !first^ {separator(g, {oi.x, y, oi.w, 1})}
 		first^ = false
+		label_seen = max(label_seen, text_w(g.font, tr(name)))
 		label(g, g.font, name, {oi.x, y, label_w, row_h}, TEXT)
 		ctrl = {oi.x + label_w, y + (row_h - px(g, 32)) / 2, ctrl_w, px(g, 32)}
 		note = {ctrl.x + ctrl_w + px(g, 16), y, oi.w - label_w - ctrl_w - px(g, 16), row_h}
@@ -182,14 +182,15 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			gui := hd_gui_ready()
 			proj := hd_project_ready()
 			importing := running && task.name == "HD Textures"
-			gw := px(g, 80)
 			// (the FF XIII-2 HD mod's ZIP: hd2.odin replays its install on copies)
 			ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "FF XIII-2 HD:")
-			uw := px(g, 110)
 			left := hd_project_installed() // (an import's files: finished, or a stopped one's kept to go on from)
-			if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - uw - px(g, 16), ctrl.h}, proj ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
-			if button(g, {ctrl.x + ctrl.w - gw - uw - px(g, 8), ctrl.y, uw, ctrl.h}, "Uninstall", active && left) {hd_uninstall_open()}
-			if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {hd_open_page()}
+			{
+				bs := button_strip(g, ctrl, &note, []string{proj ? "Import ZIP Again…" : "Import ZIP…", "Uninstall", "Get"})
+				if button(g, bs[0], proj ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
+				if button(g, bs[1], "Uninstall", active && left) {hd_uninstall_open()}
+				if button(g, bs[2], "Get") {hd_open_page()}
+			}
 			pmsg := "Get downloads the mod's ZIP (Nexus Mods: FF XIII-2 HD); Import ZIP… puts its textures and models beside the game's (about 30 GB free needed while it runs)"
 			if importing {
 				sync.mutex_lock(&task.mutex)
@@ -201,8 +202,11 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			if hd_other {pmsg = settings.voice_jp ? "Made for the English voices: with Japanese voices the game reads other archives. Import ZIP Again… adds them" : "Made for the Japanese voices: with English voices the game reads other archives. Import ZIP Again… adds them"}
 			note_text(g, pmsg, note, importing ? ACCENT : hd_other ? WARN : DIM)
 			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "4K GUI:")
-			if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - px(g, 8), ctrl.h}, gui ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
-			if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {hd_gui_open_page()}
+			{
+				bs := button_strip(g, ctrl, &note, []string{gui ? "Import ZIP Again…" : "Import ZIP…", "Get"})
+				if button(g, bs[0], gui ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
+				if button(g, bs[1], "Get") {hd_gui_open_page()}
+			}
 			gmsg := "Get downloads the mod's ZIP (Nexus Mods: HD Fonts and GUI, standalone version); Import ZIP… unpacks its textures (about 0.6 GB) beside the game's"
 			if gui {gmsg = fmt.tprintf("Imported from %s (%s files): 4K fonts, menus, maps and portraits", hd_info("archive", gui = true), hd_info("files", gui = true))}
 			note_text(g, gmsg, note, DIM)
@@ -330,11 +334,13 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		{ // (the PS3 version's cutscene sound in the converted MP4s, from the Better Quality audio mod's track files -- cutaudio.odin)
 			ready := ca_ready()
 			ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Cutscene Audio:")
-			gw := px(g, 80)
-			rw := ready ? px(g, 96) : 0
-			if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - rw - px(g, ready ? 16 : 8), ctrl.h}, ready ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
-			if ready && button(g, {ctrl.x + ctrl.w - gw - rw - px(g, 8), ctrl.y, rw, ctrl.h}, "Restore", active) {task_start("Cutscene Audio", cutaudio_restore_task)}
-			if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {ca_open_page()}
+			{
+				labels := ready ? []string{"Import ZIP Again…", "Restore", "Get"} : []string{"Import ZIP…", "Get"}
+				bs := button_strip(g, ctrl, &note, labels)
+				if button(g, bs[0], labels[0], active) {browse_for_hd_zip(w)}
+				if ready && button(g, bs[1], "Restore", active) {task_start("Cutscene Audio", cutaudio_restore_task)}
+				if button(g, bs[len(labels) - 1], "Get") {ca_open_page()}
+			}
 			note_text(g, ready ? "The PS3 version's sound in the converted cutscenes (Restore: the PC sound back)" : "The PS3 sound for 28 cutscenes (needs Cutscene Files: MP4). Get: the audio mod's page; Import ZIP…: its sound tracks", note, DIM)
 		}
 		section(g, oi, &row, &first, "Button Icons")
@@ -342,9 +348,11 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			// the runtime picks by the controllers plugged in, and sets the game's own button explanations to match -- hle_d3d9.c bbi_*)
 			ready := bb_ready()
 			ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Better Button Icons:")
-			gw := px(g, 80)
-			if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - px(g, 8), ctrl.h}, ready ? "Import 7z Again…" : "Import 7z…", active) {browse_for_hd_zip(w)}
-			if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {bb_open_page()}
+			{
+				bs := button_strip(g, ctrl, &note, []string{ready ? "Import 7z Again…" : "Import 7z…", "Get"})
+				if button(g, bs[0], ready ? "Import 7z Again…" : "Import 7z…", active) {browse_for_hd_zip(w)}
+				if button(g, bs[1], "Get") {bb_open_page()}
+			}
 			note_text(g, ready ? "Imported: PlayStation and Xbox 360 icons" : "Get opens the mod's page (PCGamingWiki: Console Button Prompts v2.1); Import 7z… takes its button icons", note, DIM)
 			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Button Icons:")
 			if on, ch := toggle(g, ctrl, ready && settings.button_icons, active && ready); ch && ready {settings.button_icons = on; changed = true}
@@ -412,9 +420,12 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			if !first {separator(g, {oi.x, y, oi.w, 1})}
 			first = false
 			n := count_dat(d)
-			bw := px(g, 100)
-			label(g, g.font, d, {oi.x, y, oi.w - bw - px(g, 200), row_h}, TEXT)
-			note_text(g, !dir_exists(d) ? "Not found" : n == 1 ? "1 .dat file" : fmt.tprintf("%d .dat files", n), {oi.x + oi.w - bw - px(g, 190), y, px(g, 180), row_h}, !dir_exists(d) ? BAD : DIM)
+			// (widths from the translated texts: Remove and the note as wide as they want, the folder the rest)
+			bw := max(px(g, 100), text_w(g.font, tr("Remove")) + px(g, 22))
+			nt := !dir_exists(d) ? tr("Not found") : n == 1 ? tr("1 .dat file") : trf("%d .dat files", n)
+			nw := clamp(text_w(g.small, nt) + px(g, 10), px(g, 120), max(px(g, 120), oi.w / 3))
+			label(g, g.font, d, {oi.x, y, oi.w - bw - nw - px(g, 20), row_h}, TEXT)
+			note_text(g, nt, {oi.x + oi.w - bw - nw - px(g, 10), y, nw, row_h}, !dir_exists(d) ? BAD : DIM)
 			if button(g, {oi.x + oi.w - bw, y + (row_h - px(g, 32)) / 2, bw, px(g, 32)}, "Remove", active) {remove = k}
 			row += row_h
 		}
@@ -430,9 +441,11 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		gui := hd_gui_ready()
 		importing := running && task.name == "HD Textures"
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "FF XIII HD Project:")
-		gw := px(g, 80)
-		if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - px(g, 8), ctrl.h}, proj ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
-		if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {hd_open_page()}
+		{
+			bs := button_strip(g, ctrl, &note, []string{proj ? "Import ZIP Again…" : "Import ZIP…", "Get"})
+			if button(g, bs[0], proj ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
+			if button(g, bs[1], "Get") {hd_open_page()}
+		}
 		msg := "Get downloads the mod's ZIP (Nexus Mods); Import ZIP… puts its textures beside the game's (about 25 GB free needed while it runs)"
 		if importing {
 			sync.mutex_lock(&task.mutex)
@@ -445,8 +458,11 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 
 		// the HD Fonts and GUI mod (its .rar, or a .zip of it: the same picker -- the import tells the mods apart)
 		ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "HD Fonts & GUI:")
-		if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - px(g, 8), ctrl.h}, gui ? "Import Archive Again…" : "Import Archive…", active) {browse_for_hd_zip(w)}
-		if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {hd_gui_open_page()}
+		{
+			bs := button_strip(g, ctrl, &note, []string{gui ? "Import Archive Again…" : "Import Archive…", "Get"})
+			if button(g, bs[0], gui ? "Import Archive Again…" : "Import Archive…", active) {browse_for_hd_zip(w)}
+			if button(g, bs[1], "Get") {hd_gui_open_page()}
+		}
 		gmsg := "Get downloads the mod (Nexus Mods: the standalone version); Import Archive… unpacks its textures (about 3.5 GB) beside the game's"
 		if gui {gmsg = fmt.tprintf("Imported from %s (%s files): sharper fonts, menus and maps", hd_info("archive", gui = true), hd_info("files", gui = true))}
 		note_text(g, gmsg, note, DIM)
@@ -476,9 +492,11 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	{ // (the Console Button Prompts mod: its two button textures cut from its ZIP -- buttons.odin; the runtime picks by the controllers plugged in)
 		ready := bb_ready()
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Better Button Icons:")
-		gw := px(g, 80)
-		if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - px(g, 8), ctrl.h}, ready ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
-		if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {bb_open_page()}
+		{
+			bs := button_strip(g, ctrl, &note, []string{ready ? "Import ZIP Again…" : "Import ZIP…", "Get"})
+			if button(g, bs[0], ready ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
+			if button(g, bs[1], "Get") {bb_open_page()}
+		}
 		note_text(g, ready ? "Imported: PlayStation and Xbox 360 icons" : "Get downloads the mod's ZIP (Nexus Mods: Console Button Prompts); Import ZIP… takes its button icons", note, DIM)
 		ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Button Icons:")
 		if on, ch := toggle(g, ctrl, ready && settings.button_icons, active && ready); ch && ready {settings.button_icons = on; changed = true}
@@ -509,6 +527,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		}
 	}
 	feat_h = row
+	feat_label_need = label_seen
 	if changed {
 		save_settings()
 		gdir := game_out_dir()
@@ -532,3 +551,6 @@ count_dat :: proc(dir: string) -> int {
 	}
 	return n
 }
+
+feat_label_need: int // (the widest row label drawn last frame: the label column)
+label_seen: int // (Features & Mods / Cross-Compile: the widest label this frame)

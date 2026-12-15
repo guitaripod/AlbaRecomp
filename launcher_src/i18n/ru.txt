@@ -2753,3 +2753,7 @@ Windows on ARM needs LLVM-MinGW's Clang: the Build downloads and installs it fir
 	Для Windows на ARM нужен Clang из LLVM-MinGW: «Собрать» сначала скачает и установит его (один раз).
 This launcher's APK files for %s are damaged (%s: AndroidManifest.xml is not compiled). Please report it: an APK made from them would not install.
 	APK-файлы этого лаунчера для %s повреждены (%s: AndroidManifest.xml не скомпилирован). Сообщите об этом: APK, собранный из них, не установится.
+The compiler found before (%s) is no longer there: looking again.
+	Найденный ранее компилятор (%s) больше не существует: повторный поиск.
+Downloading LLVM-MinGW again (the launcher's own compiler, which was deleted).
+	Повторная загрузка LLVM-MinGW (собственного компилятора лаунчера, который был удалён).
